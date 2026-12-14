@@ -12,7 +12,7 @@ Plain HTML, CSS and JavaScript. No framework, no build step, no backend. Vercel 
 | `/chapters/` | Chapter directory: US map, state panel, search, filter by state and type, list of states with no chapter |
 | `/start-a-chapter/` | Plain-English guide plus an application-email builder (mailto and Gmail links) |
 | `/join/` | Pick a state, see who to contact; national contact options |
-| `/about/` | About, how the network is organized, regional and special accounts |
+| `/about/` | About, how the network is organized, special accounts |
 
 ## Preview locally
 
@@ -59,8 +59,8 @@ Everything on the map, directory, counts and Join page comes from **`data/chapte
 }
 ```
 
-- `level`: `state`, `state-region` (a part of a state, e.g. Northeast Ohio), `city`, `regional` (multi-state), or `special`.
-- `state`: two-letter code. Leave empty for regional and special accounts, which appear in the directory but not on the map.
+- `level`: `state`, `state-region` (a part of a state, e.g. Northeast Ohio), `city`, or `special`.
+- `state`: two-letter code. Leave empty for special accounts, which appear in the directory but not on the map.
 - `area`: the city or area name for `city` and `state-region` chapters.
 - `x`: the X handle without the @. `x_id` is the numeric X user id, used for the "DM on X" button. Leave it empty and the DM button is hidden. Look it up with any "X user id" tool.
 - `email` and `website` are optional. Only add contact details the chapter has made public.

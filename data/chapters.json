@@ -380,47 +380,7 @@
    "source": "national-site"
   },
   {
-   "id": "dixie-region",
-   "name": "Young Patriots of Dixie",
-   "level": "regional",
-   "state": "",
-   "area": "Dixie",
-   "x": "YPsOfDixie",
-   "x_id": "2125981039600312320",
-   "source": "national-site"
-  },
-  {
-   "id": "northeast-region",
-   "name": "Young Patriots of the Northeast",
-   "level": "regional",
-   "state": "",
-   "area": "Northeast",
-   "x": "YPoftheNorth",
-   "x_id": "2126696759627767808",
-   "source": "national-site"
-  },
-  {
-   "id": "pacific-region",
-   "name": "Young Patriots of the Pacific",
-   "level": "regional",
-   "state": "",
-   "area": "Pacific",
-   "x": "YPsofthePacific",
-   "x_id": "2126134855625048065",
-   "source": "national-site"
-  },
-  {
-   "id": "pnw-region",
-   "name": "Young Patriots of the Pacific Northwest",
-   "level": "regional",
-   "state": "",
-   "area": "Pacific Northwest",
-   "x": "YPsOfPNW",
-   "x_id": "2126374992699101184",
-   "source": "national-site"
-  },
-  {
-   "id": "mars-region",
+   "id": "mars-special",
    "name": "Young Patriots of Mars",
    "level": "special",
    "state": "",
