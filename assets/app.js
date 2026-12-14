@@ -207,7 +207,19 @@
     el.innerHTML = items.map(cardHtml).join('');
   }
 
+  function initDocs() {
+    $$('.doc').forEach(function (doc) {
+      var url = doc.getAttribute('data-doc'), ready = $('.doc-ready', doc), soon = $('.doc-soon', doc);
+      function show(ok) { ready.hidden = !ok; soon.hidden = ok; }
+      fetch(url, { method: 'HEAD', cache: 'no-cache' }).then(function (res) {
+        var type = (res.headers.get('content-type') || '').toLowerCase();
+        show(res.ok && type.indexOf('text/html') < 0);
+      }).catch(function () { show(true); });
+    });
+  }
+
   setupChrome();
+  if (page === 'docs') initDocs();
   loadChapters().then(function (d) {
     initStats();
     if (page === 'home') initHome();

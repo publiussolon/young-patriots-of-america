@@ -13,6 +13,7 @@ Plain HTML, CSS and JavaScript. No framework, no build step, no backend. Vercel 
 | `/start-a-chapter/` | Plain-English guide plus an application-email builder (mailto and Gmail links) |
 | `/join/` | Pick a state, see who to contact; national contact options |
 | `/about/` | About, how the network is organized, special accounts |
+| `/founding-documents/` | Founding documents: a read-only PDF viewer with full-screen and download links |
 
 ## Preview locally
 
@@ -68,6 +69,14 @@ Everything on the map, directory, counts and Join page comes from **`data/chapte
 
 Save, commit, push. A state with a `state` chapter shows in navy on the map; a state that has only city or area chapters shows lighter; a state with none shows "No chapter yet — start one".
 
+## Founding documents
+
+The page at `/founding-documents/` shows each document in an inline PDF viewer, with "Open full screen" and "Download PDF" links. On phones it shows a "Read the letter" button that opens the PDF in a new tab (iOS only shows page 1 in an inline viewer). Until the file exists, the page shows "Document coming soon".
+
+**Add or replace the Open Letter:** put the PDF at `docs/open-letter-to-our-fellow-americans.pdf` (exactly that name), commit and push. To replace it, overwrite the same file. Nothing else needs to change.
+
+**Add another document:** copy the `<article class="doc">` block in `founding-documents/index.html`, change the title, every `/docs/...` path and the `data-doc` attribute, and drop the PDF in `docs/`. `vercel.json` serves every PDF under `/docs/` inline (Content-Type: application/pdf, Content-Disposition: inline).
+
 ## Files
 
 ```
@@ -78,6 +87,8 @@ assets/site-config.js  national contact details
 assets/us-map.js       generated US map paths (see scripts/build-map.mjs)
 assets/yp-badge.svg    badge / logo, favicon, OG image, flag.png (from the current site)
 data/chapters.json     the chapter list
+docs/                  founding-document PDFs (add the PDFs here)
+vercel.json            serves PDFs inline
 scripts/build-map.mjs  how us-map.js was generated (needs d3-geo, topojson-client, topojson-simplify, us-atlas)
 ```
 

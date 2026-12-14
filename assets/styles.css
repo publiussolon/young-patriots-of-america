@@ -184,6 +184,22 @@ fieldset.field{border:0;padding:0;margin:0}
 .cta-band h2 em{font-style:normal;color:var(--gold-2)}
 .cta-band p{max-width:40rem;color:#d3e0ea;margin:0 0 22px}
 
+/* Founding documents */
+[hidden]{display:none!important}
+.doc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;max-width:960px;margin:0 auto}
+.doc-head h2{font-family:var(--serif);color:var(--navy);font-size:clamp(1.5rem,3vw,2.1rem);line-height:1.2;margin:.2rem 0 1rem}
+.doc-actions{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.doc-viewer{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#f1f5f8}
+.doc-viewer object{display:block;width:100%;height:min(82vh,1000px);min-height:560px;border:0}
+.doc-viewer p{padding:20px}
+.doc-mobile{display:none;text-align:center;padding:8px 0}
+.doc-read{font-size:1.1rem;padding:1rem 1.6rem;width:100%;max-width:22rem}
+.doc-soon{text-align:center;padding:36px 16px;border:1px dashed #b6c8d4;border-radius:8px;background:#f7fafc}
+.doc-soon h3{font-family:var(--serif);color:var(--navy);margin:.4rem 0 .3rem;font-size:1.4rem}
+.doc-soon p{margin:0}
+.doc-icon{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--navy);color:var(--gold-2);font-size:1.4rem;border:2px solid var(--bronze)}
+@media (max-width:760px){.doc{padding:18px}.doc-actions,.doc-viewer{display:none}.doc-mobile{display:block}}
+
 /* Footer */
 .footer{background:var(--navy);color:#cfdee7;padding:38px 0 30px;border-top:4px solid var(--bronze)}
 .footer .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:28px}
