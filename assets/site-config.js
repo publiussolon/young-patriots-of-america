@@ -5,7 +5,7 @@ window.YPA = {
   xHandle: "YPsOfAmerica",            // national X account (from the current site)
   xId: "2108366535592964096",         // numeric id, used for the "DM on X" link
   // Used only by the start-a-chapter application builder (the applications inbox the current site uses).
-  applicationsEmail: "ypapplications@gmail.com",
+  applicationsEmail: "info@youngpatriotsamerica.com",
   // National contact email (Join, About, footer, "Email the national team").
   generalEmail: "Info@youngpatriotsamerica.com",
   // Optional: another chapter's page. Used by the "Coming soon: War Map" teaser.
