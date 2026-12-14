@@ -62,15 +62,11 @@
           <a class="btn navy" href="/docs/open-letter-to-our-fellow-americans.pdf" target="_blank" rel="noopener">Open full screen</a>
           <a class="btn" href="/docs/open-letter-to-our-fellow-americans.pdf" download>Download PDF</a>
         </div>
-        <div class="doc-viewer">
-          <object data="/docs/open-letter-to-our-fellow-americans.pdf#view=FitH" type="application/pdf" aria-label="An Open Letter to Our Fellow Americans (PDF)">
-            <p class="muted">Your browser can't show the PDF here. <a href="/docs/open-letter-to-our-fellow-americans.pdf" target="_blank" rel="noopener">Open it in a new tab</a> or download it.</p>
-          </object>
-        </div>
-        <div class="doc-mobile">
-          <a class="btn gold doc-read" href="/docs/open-letter-to-our-fellow-americans.pdf" target="_blank" rel="noopener">Read the letter</a>
-          <p class="meta">Opens the PDF in a new tab.</p>
-        </div>
+        <p class="doc-status" role="status">Loading the document…</p>
+        <div class="doc-counter" aria-live="off" hidden></div>
+        <div class="doc-pages" aria-label="An Open Letter to Our Fellow Americans"></div>
+        <p class="doc-fallback note" hidden>We couldn't display the document here. <a href="/docs/open-letter-to-our-fellow-americans.pdf" target="_blank" rel="noopener">Open the PDF in a new tab</a> or use Download PDF above.</p>
+        <noscript><p class="note">JavaScript is needed to read the document on this page. <a href="/docs/open-letter-to-our-fellow-americans.pdf">Open the PDF</a>.</p></noscript>
       </div>
 
       <div class="doc-soon" role="status">

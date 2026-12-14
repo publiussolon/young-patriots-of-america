@@ -209,13 +209,115 @@
 
   function initDocs() {
     $$('.doc').forEach(function (doc) {
-      var url = doc.getAttribute('data-doc'), ready = $('.doc-ready', doc), soon = $('.doc-soon', doc);
+      var url = doc.getAttribute('data-doc');
+      var ready = $('.doc-ready', doc), soon = $('.doc-soon', doc);
       function show(ok) { ready.hidden = !ok; soon.hidden = ok; }
       fetch(url, { method: 'HEAD', cache: 'no-cache' }).then(function (res) {
         var type = (res.headers.get('content-type') || '').toLowerCase();
-        show(res.ok && type.indexOf('text/html') < 0);
-      }).catch(function () { show(true); });
+        var ok = res.ok && type.indexOf('text/html') < 0;
+        show(ok);
+        if (ok) renderPdf(doc, url);
+      }).catch(function () { show(true); renderPdf(doc, url); });
     });
+  }
+
+  var PDFJS_BASE = '/assets/vendor/pdfjs/';
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = PDFJS_BASE + 'pdf.min.js'; s.async = true;
+      s.onload = function () { window.pdfjsLib ? resolve(window.pdfjsLib) : reject(new Error('pdf.js missing')); };
+      s.onerror = function () { reject(new Error('pdf.js failed to load')); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function renderPdf(doc, url) {
+    var box = $('.doc-pages', doc), status = $('.doc-status', doc), counter = $('.doc-counter', doc), fallback = $('.doc-fallback', doc);
+    var pages = [], io = null, resizeTimer = 0, lastWidth = 0, pdfDoc = null;
+    function fail(err) {
+      if (window.console) console.error(err);
+      status.hidden = true; counter.hidden = true; box.hidden = true; fallback.hidden = false;
+    }
+    function drawPage(p) {
+      if (!p.page || p.rendering) return;
+      var width = box.clientWidth; if (!width) return;
+      if (p.renderedWidth === width) return;
+      p.rendering = true;
+      var base = p.page.getViewport({ scale: 1 });
+      var cssScale = width / base.width;
+      var dpr = Math.min(window.devicePixelRatio || 1, 3);
+      var scale = cssScale * dpr;
+      var maxPixels = 16000000; // stay inside iOS canvas memory limits
+      if (base.width * base.height * scale * scale > maxPixels) scale = Math.sqrt(maxPixels / (base.width * base.height));
+      var vp = p.page.getViewport({ scale: scale });
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
+      var task = p.page.render({ canvasContext: canvas.getContext('2d', { alpha: false }), viewport: vp, background: '#ffffff' });
+      p.task = task;
+      task.promise.then(function () {
+        p.rendering = false; p.task = null; p.renderedWidth = width;
+        canvas.setAttribute('aria-hidden', 'true');
+        if (p.canvas) p.el.removeChild(p.canvas);
+        p.canvas = canvas; p.el.appendChild(canvas); p.el.classList.add('done');
+        if (box.clientWidth !== width && p.visible) drawPage(p);
+      }, function (e) {
+        p.rendering = false; p.task = null;
+        if (e && e.name === 'RenderingCancelledException') return;
+        fail(e);
+      });
+    }
+    function onResize() {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        var w = box.clientWidth; if (!w || w === lastWidth) return;
+        lastWidth = w;
+        pages.forEach(function (p) {
+          if (p.task) { try { p.task.cancel(); } catch (e) {} p.rendering = false; }
+          p.renderedWidth = 0;
+          if (p.visible) drawPage(p);
+        });
+      }, 200);
+    }
+    function updateCounter() {
+      var best = 0, bestTop = Infinity;
+      pages.forEach(function (p, i) { var r = p.el.getBoundingClientRect(); var d = Math.abs(r.top - 80); if (r.bottom > 80 && d < bestTop) { best = i; bestTop = d; } });
+      counter.textContent = 'Page ' + (best + 1) + ' of ' + pages.length;
+    }
+    loadPdfJs().then(function (lib) {
+      lib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + 'pdf.worker.min.js';
+      return lib.getDocument({ url: url, isEvalSupported: false }).promise;
+    }).then(function (pdf) {
+      pdfDoc = pdf;
+      var jobs = [];
+      for (var i = 1; i <= pdf.numPages; i++) jobs.push(pdf.getPage(i));
+      return Promise.all(jobs);
+    }).then(function (list) {
+      list.forEach(function (page, i) {
+        var vp = page.getViewport({ scale: 1 });
+        var el = document.createElement('div');
+        el.className = 'doc-page'; el.style.paddingBottom = (vp.height / vp.width * 100) + '%';
+        el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Page ' + (i + 1) + ' of ' + list.length);
+        box.appendChild(el);
+        pages.push({ page: page, el: el, visible: false, rendering: false, renderedWidth: 0 });
+      });
+      lastWidth = box.clientWidth;
+      status.hidden = true; counter.hidden = false; updateCounter();
+      if ('IntersectionObserver' in window) {
+        io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            var p = pages[Array.prototype.indexOf.call(box.children, en.target)];
+            if (!p) return; p.visible = en.isIntersecting;
+            if (p.visible) drawPage(p);
+          });
+        }, { rootMargin: '700px 0px' });
+        pages.forEach(function (p) { io.observe(p.el); });
+      } else pages.forEach(function (p) { p.visible = true; drawPage(p); });
+      window.addEventListener('resize', onResize);
+      window.addEventListener('orientationchange', onResize);
+      window.addEventListener('scroll', updateCounter, { passive: true });
+    }).catch(fail);
   }
 
   setupChrome();

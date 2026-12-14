@@ -1,0 +1,1 @@
+Vendored pdf.js (pdfjs-dist 3.11.174, legacy build), Apache-2.0. Used by the Founding Documents page. To update: copy legacy/build/pdf.min.js and pdf.worker.min.js from the npm package pdfjs-dist, keep the two versions matched.

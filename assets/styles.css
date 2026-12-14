@@ -189,16 +189,17 @@ fieldset.field{border:0;padding:0;margin:0}
 .doc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;max-width:960px;margin:0 auto}
 .doc-head h2{font-family:var(--serif);color:var(--navy);font-size:clamp(1.5rem,3vw,2.1rem);line-height:1.2;margin:.2rem 0 1rem}
 .doc-actions{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
-.doc-viewer{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#f1f5f8}
-.doc-viewer object{display:block;width:100%;height:min(82vh,1000px);min-height:560px;border:0}
-.doc-viewer p{padding:20px}
-.doc-mobile{display:none;text-align:center;padding:8px 0}
-.doc-read{font-size:1.1rem;padding:1rem 1.6rem;width:100%;max-width:22rem}
+.doc-status{text-align:center;color:var(--muted);padding:40px 0;margin:0}
+.doc-counter{position:sticky;top:10px;z-index:5;width:max-content;margin:0 auto -34px;background:rgba(16,42,67,.92);color:#fff;font-size:.82rem;font-weight:700;padding:.3rem .8rem;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.doc-pages{max-width:880px;margin:0 auto;background:#e9eef2;padding:12px;border-radius:8px}
+.doc-page{position:relative;width:100%;height:0;background:#fff;margin:0 0 12px;box-shadow:0 1px 6px rgba(16,42,67,.2)}
+.doc-page:last-child{margin-bottom:0}
+.doc-page canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+@media (max-width:760px){.doc{padding:14px}.doc-pages{padding:6px;margin:0 -4px}.doc-actions .btn{flex:1 1 140px}}
 .doc-soon{text-align:center;padding:36px 16px;border:1px dashed #b6c8d4;border-radius:8px;background:#f7fafc}
 .doc-soon h3{font-family:var(--serif);color:var(--navy);margin:.4rem 0 .3rem;font-size:1.4rem}
 .doc-soon p{margin:0}
 .doc-icon{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--navy);color:var(--gold-2);font-size:1.4rem;border:2px solid var(--bronze)}
-@media (max-width:760px){.doc{padding:18px}.doc-actions,.doc-viewer{display:none}.doc-mobile{display:block}}
 
 /* Footer */
 .footer{background:var(--navy);color:#cfdee7;padding:38px 0 30px;border-top:4px solid var(--bronze)}
