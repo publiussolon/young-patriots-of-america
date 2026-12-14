@@ -36,8 +36,8 @@ The canonical URL and Open Graph image URLs in each page's `<head>` already use 
 
 `assets/site-config.js` holds the national X handle and the contact emails.
 
-- `applicationsEmail`: where chapter applications go. Set to `ypapplications@gmail.com`, the applications inbox the current site uses.
-- `generalEmail`: **TODO.** The current site publishes no general national email. Fill this in and it replaces the applications address on the Join page, the footer and the "Email the national team" buttons.
+- `applicationsEmail`: used only by the start-a-chapter application builder. Set to `ypapplications@gmail.com`, the applications inbox the current site uses.
+- `generalEmail`: the national contact email (`Info@youngpatriotsamerica.com`). Used on Join, About, the footer and "Email the national team".
 - `xHandle` / `xId`: the national X account `@YPsOfAmerica`, used for follow and DM links.
 
 ## How to add a chapter
