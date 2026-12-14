@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find a Chapter | Young Patriots of America</title>
+<meta name="description" content="Search the Young Patriots chapter directory by state or city, with official X accounts and contact links. No chapter yet? Start one.">
+<link rel="canonical" href="https://youngpatriotsofamerica.org/chapters/">
+<meta name="theme-color" content="#102a43">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Young Patriots of America">
+<meta property="og:title" content="Find a Chapter | Young Patriots of America">
+<meta property="og:description" content="Search the Young Patriots chapter directory by state or city, with official X accounts and contact links. No chapter yet? Start one.">
+<meta property="og:url" content="https://youngpatriotsofamerica.org/chapters/">
+<meta property="og:image" content="https://youngpatriotsofamerica.org/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Young Patriots of America: Rooted in principle. Built by a new generation.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Find a Chapter | Young Patriots of America">
+<meta name="twitter:description" content="Search the Young Patriots chapter directory by state or city, with official X accounts and contact links. No chapter yet? Start one.">
+<meta name="twitter:image" content="https://youngpatriotsofamerica.org/assets/og-image.png">
+<link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body data-page="chapters">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/assets/yp-badge.svg" width="52" height="52" alt=""><span>YOUNG PATRIOTS<br>OF AMERICA</span></a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span class="nav-toggle-icon" aria-hidden="true"></span></button>
+    <nav id="site-nav" class="site-nav" aria-label="Main navigation">
+      <a href="/chapters/" aria-current="page">Find a Chapter</a>
+      <a href="/start-a-chapter/">Start a Chapter</a>
+      <a href="/join/" class="nav-cta">Join</a>
+      <a href="/about/">About</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<section class="hero compact">
+  <div class="wrap">
+    <p class="eyebrow">Chapter directory</p>
+    <h1>Find your chapter.</h1>
+    <p class="lede">Select a state to see the official organizations and accounts serving that area. No chapter in your state yet? You can start one.</p>
+  </div>
+</section>
+
+<section class="sec" id="finder" style="padding-bottom:30px">
+  <div class="wrap finder">
+    <div class="mapbox" data-needs-data>
+      <div class="mapbar"><span>United States chapter map</span><div class="legend"><span><i class="sw has"></i> State chapter</span><span><i class="sw local"></i> Local chapter only</span><span><i class="sw"></i> No chapter yet</span></div></div>
+      <div id="us-map"></div>
+      <p class="map-foot">Select a state, or use the filters below. Keyboard: Tab to a state, press Enter.</p>
+    </div>
+    <aside class="panel" id="state-panel" aria-live="polite" aria-label="Selected state"></aside>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:20px" id="directory">
+  <div class="wrap">
+    <div class="sec-head"><p class="kicker">All chapters</p><h2>The directory.</h2></div>
+    <div class="tools">
+      <div class="field"><label for="q">Search</label><input id="q" type="search" placeholder="Name, city, state or X handle…" autocomplete="off"></div>
+      <div class="field"><label for="f-state">State</label><select id="f-state" data-states><option value="">All states</option></select></div>
+      <div class="field"><label for="f-level">Type</label><select id="f-level"><option value="">All types</option><option value="state">State chapters</option><option value="local">City and area chapters</option><option value="regional">Regional accounts</option><option value="special">Special accounts</option></select></div>
+    </div>
+    <p class="count" id="result-count" role="status" aria-live="polite">Loading chapters…</p>
+    <div class="cards" id="chapter-list" data-needs-data></div>
+  </div>
+</section>
+
+<section class="sec band" id="no-chapter">
+  <div class="wrap">
+    <div class="sec-head"><p class="kicker">No chapter yet</p><h2>Start one where you live.</h2><p><span id="no-chapter-count">–</span> states have no chapter listed. Pick yours to start an application.</p></div>
+    <ul class="chips" id="no-chapter-list"></ul>
+    <p style="margin-top:20px"><a class="btn gold" href="/start-a-chapter/">How to start a chapter →</a></p>
+  </div>
+</section>
+
+<section class="sec" id="official">
+  <div class="wrap">
+    <div class="sec-head"><p class="kicker">Official accounts</p><h2>Regional and special accounts.</h2><p>Accounts that serve more than one state, or the network as a whole.</p></div>
+    <div class="cards" id="official-list"></div>
+  </div>
+</section>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <a class="brand" href="/"><img src="/assets/yp-badge.svg" width="52" height="52" alt=""><span>YOUNG PATRIOTS<br>OF AMERICA</span></a>
+        <p>The official national website of the Young Patriots network. Local leadership, national network.</p>
+      </div>
+      <div>
+        <h2>Explore</h2>
+        <ul>
+          <li><a href="/chapters/">Find a chapter</a></li>
+          <li><a href="/start-a-chapter/">Start a chapter</a></li>
+          <li><a href="/join/">Join</a></li>
+          <li><a href="/about/">About</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Contact the national team</h2>
+        <ul>
+          <li><a data-x-link data-x-text href="https://x.com/YPsOfAmerica" target="_blank" rel="noopener">@YPsOfAmerica</a> on X</li>
+          <li><a data-email-link data-email-text href="/join/">Email the national team</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal">© <span data-year>2026</span> Young Patriots. All rights reserved.</div>
+  </div>
+</footer>
+<script src="/assets/site-config.js"></script>
+<script src="/assets/us-map.js"></script>
+<script src="/assets/app.js"></script>
+</body>
+</html>

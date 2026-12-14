@@ -1,0 +1,443 @@
+{
+ "_comment": "Single source for the chapter directory, map and counts. Edit this file to add, change or remove a chapter. See README.md.",
+ "_verified_through": "2026-12-13",
+ "_sources": [
+  "https://youngpatriotsofamerica.org/ (data/accounts.json, read 2026-12-13)",
+  "https://youngpatriotsnc.com / github.com/publiussolon/nc-civic-atlas data/yp-chapters.json (official chapter sheet pulled 2026-12-05)",
+  "X profile lookups on 2026-12-13 to confirm each handle exists and to get its numeric id for DM links"
+ ],
+ "national": {
+  "id": "national",
+  "name": "Official Young Patriots",
+  "level": "national",
+  "state": "",
+  "area": "",
+  "x": "YPsOfAmerica",
+  "x_id": "2108366535592964096",
+  "source": "national-site"
+ },
+ "chapters": [
+  {
+   "id": "alaska-state",
+   "name": "Young Patriots of Alaska",
+   "level": "state",
+   "state": "AK",
+   "area": "",
+   "x": "YPsofAlaska",
+   "x_id": "2126406575204233216",
+   "source": "national-site"
+  },
+  {
+   "id": "alabama-state",
+   "name": "Young Patriots of Alabama",
+   "level": "state",
+   "state": "AL",
+   "area": "",
+   "x": "YPsofAlabama",
+   "x_id": "2125261044301934592",
+   "source": "national-site"
+  },
+  {
+   "id": "arizona-state",
+   "name": "Young Patriots of Arizona",
+   "level": "state",
+   "state": "AZ",
+   "area": "",
+   "x": "YPsofAZ",
+   "x_id": "2125618380615098368",
+   "source": "national-site"
+  },
+  {
+   "id": "florida-state",
+   "name": "Young Patriots of Florida",
+   "level": "state",
+   "state": "FL",
+   "area": "",
+   "x": "YPsOfFlorida",
+   "x_id": "2125070203964801024",
+   "source": "national-site"
+  },
+  {
+   "id": "georgia-state",
+   "name": "Young Patriots of Georgia",
+   "level": "state",
+   "state": "GA",
+   "area": "",
+   "x": "YPsOfGeorgia",
+   "x_id": "2124759163075006464",
+   "source": "national-site"
+  },
+  {
+   "id": "hawaii-state",
+   "name": "Young Patriots of Hawaii",
+   "level": "state",
+   "state": "HI",
+   "area": "",
+   "x": "YPsOfHawaii",
+   "x_id": "2126914474288504832",
+   "source": "national-site"
+  },
+  {
+   "id": "idaho-state",
+   "name": "Young Patriots of Idaho",
+   "level": "state",
+   "state": "ID",
+   "area": "",
+   "x": "YPsofIdaho",
+   "x_id": "2125793514319425536",
+   "source": "national-site"
+  },
+  {
+   "id": "illinois-state",
+   "name": "Young Patriots of Illinois",
+   "level": "state",
+   "state": "IL",
+   "area": "",
+   "x": "YPsofIllinois",
+   "x_id": "2125502710502006784",
+   "source": "national-site"
+  },
+  {
+   "id": "kansas-state",
+   "name": "Young Patriots of Kansas",
+   "level": "state",
+   "state": "KS",
+   "area": "",
+   "x": "YoungPatriotsKS",
+   "x_id": "2125353024948207616",
+   "source": "national-site"
+  },
+  {
+   "id": "kentucky-state",
+   "name": "Young Patriots of Kentucky",
+   "level": "state",
+   "state": "KY",
+   "area": "",
+   "x": "YPsofKentucky",
+   "x_id": "2126105956467478529",
+   "source": "national-site"
+  },
+  {
+   "id": "louisiana-state",
+   "name": "Young Patriots of Louisiana",
+   "level": "state",
+   "state": "LA",
+   "area": "",
+   "x": "YPsofLA",
+   "x_id": "2129734852505194497",
+   "source": "national-site"
+  },
+  {
+   "id": "michigan-state",
+   "name": "Young Patriots of Michigan",
+   "level": "state",
+   "state": "MI",
+   "area": "",
+   "x": "YPsOfMichigan",
+   "x_id": "2124679450868555776",
+   "source": "national-site"
+  },
+  {
+   "id": "north-carolina-state",
+   "name": "Young Patriots of North Carolina",
+   "level": "state",
+   "state": "NC",
+   "area": "",
+   "x": "YPsOfNCarolina",
+   "x_id": "2124620272409919488",
+   "source": "national-site; nc-site",
+   "website": "https://youngpatriotsnc.com/",
+   "email": "youngpatriotsNC@gmail.com"
+  },
+  {
+   "id": "new-mexico-state",
+   "name": "Young Patriots of New Mexico",
+   "level": "state",
+   "state": "NM",
+   "area": "",
+   "x": "YPsofNewMexico",
+   "x_id": "2119150897771286528",
+   "source": "national-site"
+  },
+  {
+   "id": "ohio-state",
+   "name": "Young Patriots of Ohio",
+   "level": "state",
+   "state": "OH",
+   "area": "",
+   "x": "YPsofOH",
+   "x_id": "2125997986698133505",
+   "source": "national-site"
+  },
+  {
+   "id": "oklahoma-state",
+   "name": "Young Patriots of Oklahoma",
+   "level": "state",
+   "state": "OK",
+   "area": "",
+   "x": "YPsOklahoma",
+   "x_id": "2126060573963976704",
+   "source": "national-site"
+  },
+  {
+   "id": "oregon-state",
+   "name": "Young Patriots of Oregon",
+   "level": "state",
+   "state": "OR",
+   "area": "",
+   "x": "YPsOfOregon",
+   "x_id": "2125230995154886656",
+   "source": "national-site"
+  },
+  {
+   "id": "pennsylvania-state",
+   "name": "Young Patriots of Pennsylvania",
+   "level": "state",
+   "state": "PA",
+   "area": "",
+   "x": "YPsOfPenn",
+   "x_id": "2127585239111241728",
+   "source": "national-site"
+  },
+  {
+   "id": "south-dakota-state",
+   "name": "Young Patriots of South Dakota",
+   "level": "state",
+   "state": "SD",
+   "area": "",
+   "x": "YpsofSoDak",
+   "x_id": "2126886109791870976",
+   "source": "national-site"
+  },
+  {
+   "id": "virginia-state",
+   "name": "Young Patriots of Virginia",
+   "level": "state",
+   "state": "VA",
+   "area": "",
+   "x": "YPsofVirginia",
+   "x_id": "2125228788090843136",
+   "source": "national-site"
+  },
+  {
+   "id": "washington-state",
+   "name": "Young Patriots of Washington",
+   "level": "state",
+   "state": "WA",
+   "area": "",
+   "x": "YPsofWashington",
+   "x_id": "2126952659668320256",
+   "source": "national-site"
+  },
+  {
+   "id": "wisconsin-state",
+   "name": "Young Patriots of Wisconsin",
+   "level": "state",
+   "state": "WI",
+   "area": "",
+   "x": "YPsofWisconsin",
+   "x_id": "2124779857649213440",
+   "source": "national-site"
+  },
+  {
+   "id": "western-kansas-region",
+   "name": "Young Patriots of Western Kansas",
+   "level": "state-region",
+   "state": "KS",
+   "area": "Western Kansas",
+   "x": "YPsofWesternKS",
+   "x_id": "2125379240019275776",
+   "source": "national-site"
+  },
+  {
+   "id": "northeast-ohio-region",
+   "name": "Young Patriots of Northeast Ohio",
+   "level": "state-region",
+   "state": "OH",
+   "area": "Northeast Ohio",
+   "x": "YPsOfNEOhio",
+   "x_id": "2126121834458337280",
+   "source": "national-site"
+  },
+  {
+   "id": "mesa-city",
+   "name": "Young Patriots of Mesa",
+   "level": "city",
+   "state": "AZ",
+   "area": "Mesa",
+   "x": "YPsofMesa",
+   "x_id": "2126910075365163008",
+   "source": "national-site"
+  },
+  {
+   "id": "miami-city",
+   "name": "Young Patriots of Miami",
+   "level": "city",
+   "state": "FL",
+   "area": "Miami",
+   "x": "YPsofMiami",
+   "x_id": "1101041991083802626",
+   "source": "national-site"
+  },
+  {
+   "id": "buckhead-city",
+   "name": "Young Patriots of Buckhead",
+   "level": "city",
+   "state": "GA",
+   "area": "Buckhead",
+   "x": "YPsOfBuckhead",
+   "x_id": "2129404246458081280",
+   "source": "national-site"
+  },
+  {
+   "id": "coeur-dalene-city",
+   "name": "Young Patriots of Coeur d’Alene",
+   "level": "city",
+   "state": "ID",
+   "area": "Coeur d’Alene",
+   "x": "YPsofCDA",
+   "x_id": "2064471303298424832",
+   "source": "national-site"
+  },
+  {
+   "id": "lewiston-city",
+   "name": "Young Patriots of Lewiston",
+   "level": "city",
+   "state": "ID",
+   "area": "Lewiston",
+   "x": "YPsofLewiston",
+   "x_id": "2128299214979694592",
+   "source": "national-site"
+  },
+  {
+   "id": "charlotte-city",
+   "name": "Young Patriots of Charlotte",
+   "level": "city",
+   "state": "NC",
+   "area": "Charlotte",
+   "x": "YPsofCharlotte",
+   "x_id": "2125730556214214656",
+   "source": "national-site"
+  },
+  {
+   "id": "cincinnati-city",
+   "name": "Young Patriots of Cincinnati",
+   "level": "city",
+   "state": "OH",
+   "area": "Cincinnati",
+   "x": "YPsofCincinnati",
+   "x_id": "2125643230930702336",
+   "source": "national-site"
+  },
+  {
+   "id": "columbus-city",
+   "name": "Young Patriots of Columbus",
+   "level": "city",
+   "state": "OH",
+   "area": "",
+   "x": "YPsOfCbus",
+   "x_id": "2126135228624175104",
+   "source": "national-site"
+  },
+  {
+   "id": "portland-city",
+   "name": "Young Patriots of Portland",
+   "level": "city",
+   "state": "OR",
+   "area": "Portland",
+   "x": "YPsofPortland",
+   "x_id": "2126900835053641728",
+   "source": "national-site"
+  },
+  {
+   "id": "hampton-roads-city",
+   "name": "Young Patriots of Hampton Roads",
+   "level": "city",
+   "state": "VA",
+   "area": "Hampton Roads",
+   "x": "YPsofHR",
+   "x_id": "1214345500255805446",
+   "source": "national-site"
+  },
+  {
+   "id": "richmond-city",
+   "name": "Young Patriots of Richmond",
+   "level": "city",
+   "state": "VA",
+   "area": "Richmond",
+   "x": "YPsofRichmond",
+   "x_id": "2125990746214002688",
+   "source": "nc-site (official chapter sheet, pulled 2026-12-05)"
+  },
+  {
+   "id": "eau-claire-city",
+   "name": "Young Patriots of Eau Claire",
+   "level": "city",
+   "state": "WI",
+   "area": "Eau Claire",
+   "x": "YPsofEauClaire",
+   "x_id": "2125342418165731328",
+   "source": "national-site"
+  },
+  {
+   "id": "dixie-region",
+   "name": "Young Patriots of Dixie",
+   "level": "regional",
+   "state": "",
+   "area": "Dixie",
+   "x": "YPsOfDixie",
+   "x_id": "2125981039600312320",
+   "source": "national-site"
+  },
+  {
+   "id": "northeast-region",
+   "name": "Young Patriots of the Northeast",
+   "level": "regional",
+   "state": "",
+   "area": "Northeast",
+   "x": "YPoftheNorth",
+   "x_id": "2126696759627767808",
+   "source": "national-site"
+  },
+  {
+   "id": "pacific-region",
+   "name": "Young Patriots of the Pacific",
+   "level": "regional",
+   "state": "",
+   "area": "Pacific",
+   "x": "YPsofthePacific",
+   "x_id": "2126134855625048065",
+   "source": "national-site"
+  },
+  {
+   "id": "pnw-region",
+   "name": "Young Patriots of the Pacific Northwest",
+   "level": "regional",
+   "state": "",
+   "area": "Pacific Northwest",
+   "x": "YPsOfPNW",
+   "x_id": "2126374992699101184",
+   "source": "national-site"
+  },
+  {
+   "id": "mars-region",
+   "name": "Young Patriots of Mars",
+   "level": "special",
+   "state": "",
+   "area": "Mars",
+   "x": "YPsOfMars",
+   "x_id": "2126530973009604609",
+   "source": "national-site"
+  },
+  {
+   "id": "yptv-special",
+   "name": "YPTV",
+   "level": "special",
+   "state": "",
+   "area": "",
+   "x": "YPTVofficial",
+   "x_id": "2121308828230701056",
+   "source": "national-site"
+  }
+ ]
+}
