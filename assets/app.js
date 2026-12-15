@@ -110,9 +110,8 @@
   function initStats() {
     var s = chapters.filter(function (c) { return c.level === 'state'; }).length;
     var l = chapters.filter(function (c) { return c.level === 'city' || c.level === 'state-region'; }).length;
-    var states = {}; chapters.forEach(function (c) { if (c.state) states[c.state] = 1; });
     var set = function (k, v) { $$('[data-stat="' + k + '"]').forEach(function (e) { e.textContent = v; }); };
-    set('state', s); set('local', l); set('states', Object.keys(states).length);
+    set('state', s); set('local', l);
   }
 
   function initHome() {
