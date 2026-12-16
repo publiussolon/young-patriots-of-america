@@ -128,8 +128,8 @@ function onMove(e) {
   if (pf || cf) {
     setHover(null); map.getCanvas().style.cursor = 'pointer';
     if (!desktop.matches) return;
-    const [a, b] = pf ? precinctText(pf.properties) : [cf.properties.n, cf.properties.c === state.county ? 'No precinct lines here' : cf.properties.np ? cf.properties.np.toLocaleString('en-US') + ' precincts \u00b7 click to see them' : 'County outline only'];
-    popup.setLngLat(e.lngLat).setDOMContent(h('div', {}, h('strong', {text: a}), h('span', {text: b}))).addTo(map);
+    const [a, b] = pf ? [precinctTitle(pf.properties), ''] : [cf.properties.n, cf.properties.c === state.county ? 'No precinct lines here' : cf.properties.np ? cf.properties.np.toLocaleString('en-US') + ' precincts \u00b7 click to see them' : 'County outline only'];
+    popup.setLngLat(e.lngLat).setDOMContent(h('div', {}, h('strong', {text: a}), b ? h('span', {text: b}) : null)).addTo(map);
     return;
   }
   const f = pick(e.point);
@@ -155,7 +155,7 @@ function onClick(e) {
    Outlines only, loaded per state on demand: geo/counties/<xx>.json (Census 2024 cartographic county boundaries) and
    geo/precincts/<xx>/<county fips>.json (Census 2020 voting districts), both TopoJSON. geo/index.json has counts and per-state notes.
    Nothing here says whether a party seat is filled or open. */
-const GEO_V = 'wm11';
+const GEO_V = 'wm12';
 const PRECINCT_CAVEAT = 'Precinct lines are from the U.S. Census Bureau\u2019s 2020 voting districts and may not match current precincts. Check with your county election office.';
 const geoCache = new Map();
 function geoGet(url) {
@@ -264,12 +264,10 @@ function showPrecinct(f, lngLat) {
   state.precinct = p.id; syncUrl();
   document.querySelectorAll('#panel .share-county').forEach(e => e.remove());
   map.setFilter('precinct-picked', ['==', ['get', 'id'], p.id]);
-  popup.setLngLat(lngLat).setDOMContent(h('div', {}, h('strong', {text: a}), h('span', {text: b}))).addTo(map);
+  popup.remove(); /* tapping a precinct only highlights it and fills the panel's "Selected precinct" section */
   const el = $('precinct-pick');
   if (el) el.replaceChildren(h('span', {class: 'pick-cap', text: 'Selected precinct'}), h('b', {text: a}), h('small', {text: b}),
     info(state.code)?.status === 'compiled' ? shareControl(state.code, 'precinct') : null);
-  popup.setDOMContent(h('div', {}, h('strong', {text: a}), h('span', {text: b}),
-    info(state.code)?.status === 'compiled' ? h('button', {type: 'button', class: 'popup-share', text: 'Share cards', onclick: async e => { const btn = e.currentTarget; btn.disabled = true; btn.textContent = 'Making cards\u2026'; try { const r = await shareCards(state.code, 'precinct'); btn.textContent = r || 'Share cards'; } catch (err) { console.warn(err); btn.textContent = 'Try again'; } btn.disabled = false; }}) : null));
 }
 class DrillControl {
   onAdd() { this.el = h('div', {class: 'maplibregl-ctrl drill-ctl', hidden: true, role: 'navigation', 'aria-label': 'Map level'}); drillCtl = this; updateDrillCtl(); return this.el; }
@@ -483,7 +481,7 @@ async function copyText(text) {
 let cardsP = null;
 function loadCards() {
   if (!cardsP) cardsP = new Promise((resolve, reject) => {
-    const sc = h('script', {src: '/war_map/war-map-cards.js?v=20261215-wm11'});
+    const sc = h('script', {src: '/war_map/war-map-cards.js?v=20261215-wm12'});
     sc.onload = () => window.YPACards ? resolve(window.YPACards) : reject(Error('cards'));
     sc.onerror = () => { cardsP = null; sc.remove(); reject(Error('cards')); };
     document.head.append(sc);

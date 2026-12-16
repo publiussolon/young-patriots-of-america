@@ -88,12 +88,14 @@ function drawShape(g, ctx, [x0, y0, x1, y1]) {
   path(polys); g.fillStyle = color; g.globalAlpha = .85; g.fill('evenodd'); g.globalAlpha = 1;
   if (ctx.counties?.length) { g.strokeStyle = 'rgba(10,20,36,.55)'; g.lineWidth = 1; for (const c of ctx.counties) { path(polysOf(c.geometry)); g.stroke(); } }
   path(polys); g.strokeStyle = '#eef2f8'; g.lineWidth = 2.5; g.stroke();
+  g.canvas.__art = [Math.round(ox - 2), Math.round(oy - 2), Math.round(ox + sw * s + 2), Math.round(oy + sh * s + 2)];
 }
 /* Card 1 of 2: how the party is organized, where it starts, key dates */
 async function overviewCard(ctx) {
   await fontsReady(); const im = await badge();
   const W = 1080, H = 1350, pad = 80, s = ctx.s, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const g = cv.getContext('2d'), tw = W - 2 * pad;
+  auditCanvas(cv, g);
   const spacing = v => { if ('letterSpacing' in g) g.letterSpacing = v; };
   frame(g, W, H, '1/2', im);
   const limit = footer(g, W, H, ctx);
@@ -227,14 +229,20 @@ function areaExplain(ctx) {
 function countyArt(g, ctx, [x0, y0, x1, y1]) {
   const cf = ctx.countyFeature; if (!cf || y1 - y0 < 70) return false;
   const polys = polysOf(cf.geometry);
+  const picked = ctx.precinctFeature;
+  // fit everything that gets drawn: the county, its precinct lines, and the picked precinct
+  const all = [...polys, ...(ctx.precincts || []).flatMap(f => polysOf(f.geometry)), ...(picked ? polysOf(picked.geometry) : [])];
   let b = [Infinity, Infinity, -Infinity, -Infinity];
-  for (const p of polys) for (const [lon, lat] of p[0]) { b = [Math.min(b[0], lon), Math.min(b[1], lat), Math.max(b[2], lon), Math.max(b[3], lat)]; }
+  for (const p of all) for (const ring of p) for (const [lon, lat] of ring) { b = [Math.min(b[0], lon), Math.min(b[1], lat), Math.max(b[2], lon), Math.max(b[3], lat)]; }
+  // keep strokes (and a locator ring around a tiny picked precinct) inside the box
+  const m = picked ? 28 : 3;
+  x0 += m; y0 += m; x1 -= m; y1 -= m;
   const k = Math.cos((b[1] + b[3]) / 2 * Math.PI / 180), sw = (b[2] - b[0]) * k, sh = b[3] - b[1];
   const s = Math.min((x1 - x0) / sw, (y1 - y0) / sh), ox = x0 + ((x1 - x0) - sw * s) / 2, oy = y0 + ((y1 - y0) - sh * s) / 2;
   const P = ([lon, lat]) => [ox + (lon - b[0]) * k * s, oy + (b[3] - lat) * s];
   const path = ps => { g.beginPath(); for (const p of ps) for (const ring of p) ring.forEach((pt, i) => { const [x, y] = P(pt); i ? g.lineTo(x, y) : g.moveTo(x, y); }); };
+  const drawn = [ox - m, oy - m, ox + sw * s + m, oy + sh * s + m];
   path(polys); g.fillStyle = '#33445f'; g.fill('evenodd');
-  const picked = ctx.precinctFeature;
   if (picked) { path(polysOf(picked.geometry)); g.fillStyle = '#ffd166'; g.fill('evenodd'); }
   if (ctx.precincts?.length) {
     g.strokeStyle = 'rgba(231,237,246,.55)'; g.lineWidth = .9;
@@ -245,9 +253,14 @@ function countyArt(g, ctx, [x0, y0, x1, y1]) {
     const pp = polysOf(picked.geometry);
     path(pp); g.strokeStyle = '#ffd166'; g.lineWidth = 3; g.stroke();
     let pb = [Infinity, Infinity, -Infinity, -Infinity];
-    for (const p of pp) for (const [lon, lat] of p[0]) { const [x, y] = P([lon, lat]); pb = [Math.min(pb[0], x), Math.min(pb[1], y), Math.max(pb[2], x), Math.max(pb[3], y)]; }
-    if (Math.max(pb[2] - pb[0], pb[3] - pb[1]) < 26) { g.beginPath(); g.arc((pb[0] + pb[2]) / 2, (pb[1] + pb[3]) / 2, 24, 0, 2 * Math.PI); g.lineWidth = 3; g.stroke(); }
+    for (const p of pp) for (const ring of p) for (const [lon, lat] of ring) { const [x, y] = P([lon, lat]); pb = [Math.min(pb[0], x), Math.min(pb[1], y), Math.max(pb[2], x), Math.max(pb[3], y)]; }
+    if (Math.max(pb[2] - pb[0], pb[3] - pb[1]) < 26) {
+      const cx = (pb[0] + pb[2]) / 2, cy = (pb[1] + pb[3]) / 2;
+      g.beginPath(); g.arc(cx, cy, 24, 0, 2 * Math.PI); g.lineWidth = 3; g.stroke();
+      drawn[0] = Math.min(drawn[0], cx - 26); drawn[1] = Math.min(drawn[1], cy - 26); drawn[2] = Math.max(drawn[2], cx + 26); drawn[3] = Math.max(drawn[3], cy + 26);
+    }
   }
+  g.canvas.__art = drawn.map(Math.round);
   return true;
 }
 /* count line: neutral; "precincts" only when the Census marks none of the county's voting districts as pseudo */
@@ -327,13 +340,20 @@ async function areaCard(ctx) {
   const fits = () => y + panel(S, rowsMax, false, y) + reserve + cavH <= limit;
   while (!fits()) { if (S > .95) S -= .05; else if (rowsMax > 2) { rowsMax--; S = 1.15; } else if (reserve) { reserve = 0; S = 1.15; } else if (S > .8) S -= .05; else break; }
   const ph = panel(S, rowsMax, true, y);
-  const artBottom = limit - cavH - 4;
+  // the art stops a clear gap above the caveat (or the footer rule when there is no caveat)
+  let cavTop = limit + 14 - 16;
+  let cavLs = [];
+  if (hasPrec) {
+    g.font = SANS(600, 17);
+    cavLs = wrapAll(g, PRECINCT_CAVEAT + (prec && ctx.precinctPseudo ? ' This area is a Census pseudo voting district.' : ''), tw, 3).slice(0, 2);
+    cavTop = limit - 22 - (cavLs.length - 1) * 22 - 14; /* top of the first caveat line */
+  }
+  const artBottom = cavTop - 18;
   let drew = false;
   if (hasArt && artBottom - (y + ph + 24) >= 90) drew = countyArt(g, ctx, [pad + 40, y + ph + 24, W - pad - 40, artBottom]);
   if (hasPrec) {
     g.font = SANS(600, 17); g.fillStyle = '#8fa0b8';
-    const ls = wrapAll(g, PRECINCT_CAVEAT + (prec && ctx.precinctPseudo ? ' This area is a Census pseudo voting district.' : ''), tw, 3);
-    ls.slice(0, 2).forEach((l, i) => { g.textAlign = drew ? 'center' : 'left'; g.fillText(l, drew ? W / 2 : pad, limit - 22 + (i - (Math.min(ls.length, 2) - 1)) * 22); });
+    cavLs.forEach((l, i) => { g.textAlign = drew ? 'center' : 'left'; g.fillText(l, drew ? W / 2 : pad, limit - 22 + (i - (cavLs.length - 1)) * 22); });
     g.textAlign = 'left';
   }
   return cv;
