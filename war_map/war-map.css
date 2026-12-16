@@ -388,3 +388,28 @@ cite { font-style: normal; font-size: .72rem; font-weight: 700; color: #8fa0b8; 
 .chap-contact { margin-top: 12px; }
 .chap-contact a { color: #a9d2ff; }
 .chap-start { margin-top: 4px; }
+
+/* Counties and precincts drill-down (outlines only) */
+.drill-ctl { display: flex; align-items: center; gap: 8px; max-width: min(520px, calc(100vw - 40px)); margin: 16px 16px 0 0; padding: 4px 12px 4px 4px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 8px 24px #0006; font-size: .8rem; color: #d6deea; pointer-events: auto; }
+.drill-ctl[hidden] { display: none; }
+.drill-ctl .drill-back { flex: none; border: 0; background: var(--accent); color: #fff; font-weight: 700; font-size: .78rem; padding: 7px 12px; border-radius: 999px; min-height: 32px; white-space: nowrap; }
+.drill-ctl .crumbs { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; }
+.drill-ctl .crumb { border: 0; background: none; padding: 4px 2px; color: #a9d2ff; font-weight: 600; font-size: .8rem; }
+.drill-ctl .crumb:hover { text-decoration: underline; }
+.drill-ctl b { font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; }
+.drill-ctl .sep { color: var(--muted); }
+.drill-ctl .c-us, .drill-ctl .c-state { display: inline-flex; align-items: center; gap: 6px; }
+.drill .note { margin: 4px 0 8px; }
+.drill-select { width: 100%; min-height: 44px; padding: 9px 12px; border-radius: 9px; background: var(--raise); border: 1px solid #3a4c6a; color: var(--text); font-size: .9rem; }
+.drill .caveats, .precinct-caveat { margin-top: 8px; font-size: .78rem; line-height: 1.45; color: var(--muted); }
+.precinct-pick { margin: 10px 0 4px; padding: 10px 12px; border: 1px solid #3a4c6a; border-radius: 10px; background: var(--raise); font-size: .86rem; color: #d6deea; }
+.precinct-pick .pick-cap { display: block; font-size: .66rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #e8c35a; }
+.precinct-pick b { display: block; font: 1.15rem/1.25 var(--serif); color: var(--text); margin-top: 2px; }
+.precinct-pick small { display: block; color: var(--muted); font-size: .78rem; margin-top: 2px; }
+.share-note { flex-basis: 100%; margin: 0; font-size: .74rem; color: var(--muted); }
+.guide-foot .share-guide { margin: 0; }
+@media (max-width: 860px) {
+  .drill-ctl { margin: 10px 10px 0 0; max-width: calc(100vw - 44px); font-size: .76rem; }
+  .drill-ctl .drill-back { padding: 7px 10px; }
+}
+@media (max-width: 480px) { .drill-ctl .c-us, .drill-ctl .c-state { display: none; } }

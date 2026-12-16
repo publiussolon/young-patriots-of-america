@@ -36,7 +36,7 @@ const mailto = (subject, body) => 'mailto:' + EMAIL + '?subject=' + encodeURICom
 
 let map, popup, marker, hovered = null, selectedId = null;
 let states = [], byCode = new Map(), rules = {}, chapters = [], logos = new Set();
-const state = {layer: 'rules', code: null};
+const state = {layer: 'rules', code: null, county: null};
 
 /* ---------- data helpers ---------- */
 const info = code => rules[code] || null;
@@ -61,7 +61,7 @@ function hoverText(code) {
 function padding() { return desktop.matches ? {top: 80, bottom: 80, left: 410, right: 70} : {top: 24, bottom: 24, left: 24, right: 24}; }
 const motion = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900;
 function fitState(code) { const b = byCode.get(code)?.properties.bbox; if (b) map.fitBounds([[b[0], b[1]], [b[2], b[3]]], {padding: padding(), maxZoom: 7, duration: motion()}); }
-function goHome() { state.code = null; markState(null); clearMarker(); closeGuide(); map.fitBounds(US_BOUNDS, {padding: padding(), duration: 700}); syncUrl(); renderHome(); }
+function goHome() { state.code = null; clearDrill(); markState(null); clearMarker(); closeGuide(); map.fitBounds(US_BOUNDS, {padding: padding(), duration: 700}); syncUrl(); renderHome(); }
 class HomeControl {
   onAdd() {
     const jump = (code, label) => h('button', {type: 'button', class: 'jump', title: 'Go to ' + label, 'aria-label': 'Go to ' + label, text: code, onclick: () => selectState(code)});
@@ -81,14 +81,31 @@ function addLayers() {
   const hover = (on, off) => ['case', ['boolean', ['feature-state', 'hover'], false], on, off];
   const sel = (on, off) => ['case', ['boolean', ['feature-state', 'selected'], false], on, off];
   map.addSource('states', {type: 'geojson', data: {type: 'FeatureCollection', features: states}, promoteId: 'code'});
-  map.addSource('state-labels', {type: 'geojson', data: {type: 'FeatureCollection', features: states.map(f => ({type: 'Feature', properties: {name: f.properties.name}, geometry: {type: 'Point', coordinates: f.properties.label}}))}});
-  map.addLayer({id: 'states-fill', type: 'fill', source: 'states', paint: {'fill-color': ['coalesce', ['get', 'fill'], C_NONE], 'fill-opacity': hover(.85, .72)}}, before);
+  map.addSource('state-labels', {type: 'geojson', data: {type: 'FeatureCollection', features: states.map(f => ({type: 'Feature', properties: {name: f.properties.name, code: f.properties.code}, geometry: {type: 'Point', coordinates: f.properties.label}}))}});
+  map.addLayer({id: 'states-fill', type: 'fill', source: 'states', paint: {'fill-color': ['coalesce', ['get', 'fill'], C_NONE], 'fill-opacity': sel(.38, hover(.85, .72))}}, before);
   map.addLayer({id: 'states-line', type: 'line', source: 'states', paint: {
     'line-color': sel('#ffffff', '#c8d3e3'),
     'line-width': ['interpolate', ['linear'], ['zoom'], 3, sel(2.4, .6), 7, sel(2.8, 1.4)],
     'line-opacity': sel(1, .55)}}, before);
   map.addLayer({id: 'states-hover', type: 'line', source: 'states', paint: {'line-color': '#ffffff', 'line-width': 2, 'line-opacity': hover(.9, 0)}}, before);
-  map.addLayer({id: 'state-labels', type: 'symbol', source: 'state-labels',
+  /* drill-down: counties of the selected state, then one county's precincts (outlines only) */
+  map.addSource('counties', {type: 'geojson', data: emptyFC(), promoteId: 'c', tolerance: .3});
+  map.addSource('county-labels', {type: 'geojson', data: emptyFC()});
+  map.addSource('precincts', {type: 'geojson', data: emptyFC(), promoteId: 'id', tolerance: .25});
+  map.addLayer({id: 'counties-fill', type: 'fill', source: 'counties', paint: {'fill-color': '#ffffff', 'fill-opacity': hover(.14, .01)}}, before);
+  map.addLayer({id: 'counties-dim', type: 'fill', source: 'counties', filter: ['==', ['get', 'c'], '\u0000'], paint: {'fill-color': '#0a1424', 'fill-opacity': .45}}, before);
+  map.addLayer({id: 'precincts-fill', type: 'fill', source: 'precincts', paint: {'fill-color': '#ffffff', 'fill-opacity': hover(.18, .02)}}, before);
+  map.addLayer({id: 'precincts-line', type: 'line', source: 'precincts', paint: {'line-color': '#e7edf6', 'line-width': ['interpolate', ['linear'], ['zoom'], 7, .3, 12, 1.1], 'line-opacity': .7}}, before);
+  map.addLayer({id: 'counties-line', type: 'line', source: 'counties', paint: {'line-color': '#c8d3e3', 'line-width': ['interpolate', ['linear'], ['zoom'], 4, .4, 8, 1.1, 12, 2], 'line-opacity': .8}}, before);
+  map.addLayer({id: 'county-picked', type: 'line', source: 'counties', filter: ['==', ['get', 'c'], '\u0000'], paint: {'line-color': '#ffd166', 'line-width': 2.6}}, before);
+  map.addLayer({id: 'precinct-picked', type: 'line', source: 'precincts', filter: ['==', ['get', 'id'], ''], paint: {'line-color': '#ffd166', 'line-width': 3}}, before);
+  map.addLayer({id: 'precinct-labels', type: 'symbol', source: 'precincts', minzoom: 11.5,
+    layout: {'text-field': ['get', 'n'], 'text-size': 10.5, 'text-font': ['Noto Sans Regular'], 'text-max-width': 7},
+    paint: {'text-color': '#e7edf6', 'text-halo-color': '#0a1424', 'text-halo-width': 1.2}});
+  map.addLayer({id: 'county-labels', type: 'symbol', source: 'county-labels', minzoom: 5.2,
+    layout: {'text-field': ['get', 'n'], 'text-size': ['interpolate', ['linear'], ['zoom'], 5, 9, 9, 12.5], 'text-font': ['Noto Sans Regular'], 'text-max-width': 8},
+    paint: {'text-color': '#e7edf6', 'text-halo-color': '#0a1424', 'text-halo-width': 1.2}});
+  map.addLayer({id: 'state-labels', type: 'symbol', source: 'state-labels', filter: ['!=', ['get', 'code'], '\u0000'],
     layout: {'text-field': ['get', 'name'], 'text-size': ['interpolate', ['linear'], ['zoom'], 3, 9, 6, 13], 'text-font': ['Noto Sans Regular']},
     paint: {'text-color': '#e7edf6', 'text-halo-color': '#0a1424', 'text-halo-width': 1.2}});
 }
@@ -98,12 +115,23 @@ function setHover(id) {
   if (id) map.setFeatureState({source: 'states', id}, {hover: true});
 }
 function markState(code) {
+  if (map.getLayer('state-labels')) map.setFilter('state-labels', ['!=', ['get', 'code'], code || '\u0000']);
   if (selectedId) map.setFeatureState({source: 'states', id: selectedId}, {selected: false});
   selectedId = code;
   if (code) map.setFeatureState({source: 'states', id: code}, {selected: true});
 }
 function pick(point) { return map.queryRenderedFeatures(point, {layers: ['states-fill']})[0] || null; }
+const pickIn = (point, layer) => map.getLayer(layer) ? map.queryRenderedFeatures(point, {layers: [layer]})[0] || null : null;
 function onMove(e) {
+  const pf = state.county ? pickIn(e.point, 'precincts-fill') : null, cf = !pf && drill.counties.length ? pickIn(e.point, 'counties-fill') : null;
+  hoverOn('precincts', pf ? pf.properties.id : null); hoverOn('counties', !pf && cf ? cf.properties.c : null);
+  if (pf || cf) {
+    setHover(null); map.getCanvas().style.cursor = 'pointer';
+    if (!desktop.matches) return;
+    const [a, b] = pf ? precinctText(pf.properties) : [cf.properties.n, cf.properties.c === state.county ? 'No precinct lines here' : cf.properties.np ? cf.properties.np.toLocaleString('en-US') + ' precincts \u00b7 click to see them' : 'County outline only'];
+    popup.setLngLat(e.lngLat).setDOMContent(h('div', {}, h('strong', {text: a}), h('span', {text: b}))).addTo(map);
+    return;
+  }
   const f = pick(e.point);
   if (!f) { setHover(null); popup.remove(); map.getCanvas().style.cursor = ''; return; }
   setHover(f.id);
@@ -112,7 +140,170 @@ function onMove(e) {
   const [a, b] = hoverText(f.properties.code);
   popup.setLngLat(e.lngLat).setDOMContent(h('div', {}, h('strong', {text: a}), b ? h('span', {text: b}) : null)).addTo(map);
 }
-function onClick(e) { const f = pick(e.point); if (!f) return; popup.remove(); selectState(f.properties.code, {fly: false}); }
+function onClick(e) {
+  popup.remove();
+  const pf = state.county ? pickIn(e.point, 'precincts-fill') : null;
+  if (pf) { showPrecinct(pf, e.lngLat); return; }
+  const cf = drill.counties.length ? pickIn(e.point, 'counties-fill') : null;
+  if (cf) { if (cf.properties.c !== state.county) selectCounty(cf.properties.c); return; }
+  const f = pick(e.point); if (!f) return;
+  selectState(f.properties.code);
+}
+
+
+/* ---------- counties and precincts (drill-down) ----------
+   Outlines only, loaded per state on demand: geo/counties/<xx>.json (Census 2024 cartographic county boundaries) and
+   geo/precincts/<xx>/<county fips>.json (Census 2020 voting districts), both TopoJSON. geo/index.json has counts and per-state notes.
+   Nothing here says whether a party seat is filled or open. */
+const GEO_V = 'wm10';
+const PRECINCT_CAVEAT = 'Precinct lines are from the U.S. Census Bureau\u2019s 2020 voting districts and may not match current precincts. Check with your county election office.';
+const geoCache = new Map();
+function geoGet(url) {
+  if (!geoCache.has(url)) geoCache.set(url, json(url + '?v=' + GEO_V).catch(e => { geoCache.delete(url); throw e; }));
+  return geoCache.get(url);
+}
+const geoIndex = () => geoGet('geo/index.json');
+const drill = {code: null, counties: [], byC: new Map(), precincts: [], meta: null, seq: 0, hover: {}};
+const emptyFC = () => ({type: 'FeatureCollection', features: []});
+const countyName = c => drill.byC.get(c)?.properties.n || c;
+/* TopoJSON (quantized, as written by mapshaper) to GeoJSON features */
+function topoFeatures(t) {
+  const [sx, sy] = t.transform.scale, [tx, ty] = t.transform.translate;
+  const arcs = t.arcs.map(a => { let x = 0, y = 0; return a.map(p => { x += p[0]; y += p[1]; return [x * sx + tx, y * sy + ty]; }); });
+  const arc = i => i < 0 ? arcs[~i].slice().reverse() : arcs[i];
+  const ring = ids => { const out = []; ids.forEach((i, k) => { const a = arc(i); for (let j = k ? 1 : 0; j < a.length; j++) out.push(a[j]); }); return out; };
+  const geom = g => g.type === 'Polygon' ? {type: 'Polygon', coordinates: g.arcs.map(ring)} : g.type === 'MultiPolygon' ? {type: 'MultiPolygon', coordinates: g.arcs.map(p => p.map(ring))} : null;
+  const o = Object.values(t.objects)[0];
+  return (o.type === 'GeometryCollection' ? o.geometries : [o]).map(g => ({type: 'Feature', properties: {...(g.properties || {})}, geometry: geom(g)})).filter(f => f.geometry);
+}
+const polysOf = g => g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+function bboxOf(geoms) {
+  const b = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const g of geoms) for (const p of polysOf(g)) for (const pt of p[0]) { if (pt[0] < b[0]) b[0] = pt[0]; if (pt[1] < b[1]) b[1] = pt[1]; if (pt[0] > b[2]) b[2] = pt[0]; if (pt[1] > b[3]) b[3] = pt[1]; }
+  return b;
+}
+/* a label point inside the largest ring: the widest span of a horizontal line through its middle */
+function labelPoint(g) {
+  let best = null, area = -1;
+  for (const p of polysOf(g)) { const r = p[0]; let a = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += (r[j][0] - r[i][0]) * (r[j][1] + r[i][1]); if (Math.abs(a) > area) { area = Math.abs(a); best = r; } }
+  if (!best) return null;
+  let lo = Infinity, hi = -Infinity; for (const pt of best) { lo = Math.min(lo, pt[1]); hi = Math.max(hi, pt[1]); }
+  const y = (lo + hi) / 2, xs = [];
+  for (let i = 0, j = best.length - 1; i < best.length; j = i++) { const [x1, y1] = best[j], [x2, y2] = best[i]; if ((y1 > y) !== (y2 > y)) xs.push(x1 + (y - y1) * (x2 - x1) / (y2 - y1)); }
+  xs.sort((a, b) => a - b);
+  let mid = null, w = -1; for (let i = 0; i + 1 < xs.length; i += 2) if (xs[i + 1] - xs[i] > w) { w = xs[i + 1] - xs[i]; mid = (xs[i] + xs[i + 1]) / 2; }
+  return mid == null ? best[0] : [mid, y];
+}
+function setGeo(src, data) { map?.getSource(src)?.setData(data); }
+function hoverOn(src, id) {
+  const prev = drill.hover[src];
+  if (prev != null && prev !== id) map.setFeatureState({source: src, id: prev}, {hover: false});
+  drill.hover[src] = id;
+  if (id != null) map.setFeatureState({source: src, id}, {hover: true});
+}
+function clearPrecincts() {
+  drill.precincts = []; drill.hover.precincts = null; setGeo('precincts', emptyFC());
+  if (map?.getLayer('precinct-picked')) map.setFilter('precinct-picked', ['==', ['get', 'id'], '']);
+}
+function paintCountyFocus() {
+  if (!map?.getLayer('counties-dim')) return;
+  map.setFilter('counties-dim', state.county ? ['!=', ['get', 'c'], state.county] : ['==', ['get', 'c'], '\u0000']);
+  map.setFilter('county-picked', ['==', ['get', 'c'], state.county || '\u0000']);
+  map.setFilter('county-labels', state.county ? ['!=', ['get', 'c'], state.county] : null);
+}
+function clearDrill() {
+  drill.seq++; drill.code = null; drill.counties = []; drill.byC = new Map(); drill.meta = null; drill.hover.counties = null;
+  state.county = null; setGeo('counties', emptyFC()); setGeo('county-labels', emptyFC()); clearPrecincts(); paintCountyFocus(); updateDrillCtl(); legend();
+}
+async function drillState(code, county) {
+  const seq = ++drill.seq;
+  state.county = null; clearPrecincts();
+  if (drill.code !== code) { drill.code = code; drill.counties = []; drill.byC = new Map(); drill.meta = null; setGeo('counties', emptyFC()); setGeo('county-labels', emptyFC()); }
+  paintCountyFocus(); updateDrillCtl(); legend();
+  try {
+    const [idx, topo] = await Promise.all([geoIndex(), geoGet('geo/counties/' + code.toLowerCase() + '.json')]);
+    if (seq !== drill.seq) return;
+    const feats = topoFeatures(topo).sort((a, b) => a.properties.n.localeCompare(b.properties.n));
+    drill.counties = feats; drill.byC = new Map(feats.map(f => [f.properties.c, f])); drill.meta = idx.states?.[code] || null;
+    for (const f of feats) { f.properties.np = drill.meta?.by_county?.[f.properties.c] || 0; f.bbox = bboxOf([f.geometry]); }
+    setGeo('counties', {type: 'FeatureCollection', features: feats});
+    setGeo('county-labels', {type: 'FeatureCollection', features: feats.map(f => ({type: 'Feature', properties: {n: f.properties.n.replace(/ (County|Parish)$/, ''), c: f.properties.c}, geometry: {type: 'Point', coordinates: labelPoint(f.geometry)}})).filter(f => f.geometry.coordinates)});
+    document.querySelectorAll('.drill[data-code="' + code + '"]').forEach(b => fillDrillBlock(b, code));
+    if (county && drill.byC.has(county)) selectCounty(county);
+  } catch (e) { console.warn(e); if (seq === drill.seq) document.querySelectorAll('.drill[data-code="' + code + '"]').forEach(b => b.replaceChildren(h('h3', {text: 'Counties and precincts'}), h('p', {class: 'note', text: 'County lines could not load. Check your connection and try again.'}))); }
+}
+async function selectCounty(c, {fly = true} = {}) {
+  const code = drill.code, f = drill.byC.get(c);
+  if (!code || !f) return;
+  const seq = ++drill.seq;
+  state.county = c; clearPrecincts(); paintCountyFocus(); popup.remove(); closeGuide();
+  syncUrl(); updateDrillCtl(); legend();
+  if (fly) map.fitBounds([[f.bbox[0], f.bbox[1]], [f.bbox[2], f.bbox[3]]], {padding: padding(), maxZoom: 12.5, duration: motion()});
+  renderCounty(code, c);
+  if (!f.properties.np) return;
+  try {
+    const topo = await geoGet('geo/precincts/' + code.toLowerCase() + '/' + c + '.json');
+    if (seq !== drill.seq) return;
+    drill.precincts = topoFeatures(topo);
+    setGeo('precincts', {type: 'FeatureCollection', features: drill.precincts});
+  } catch (e) { console.warn(e); if (seq === drill.seq) { const el = $('precinct-pick'); if (el) el.textContent = 'Precinct lines could not load. Check your connection and try again.'; } }
+}
+function closeCounty() {
+  if (!state.code) return;
+  drill.seq++; state.county = null; clearPrecincts(); paintCountyFocus(); popup.remove();
+  syncUrl(); updateDrillCtl(); legend(); fitState(state.code); renderState(state.code);
+}
+function backOut() { if (state.county) closeCounty(); else goHome(); }
+/* Census names: a bare code (e.g. "027", "06-34") reads as "Precinct 027"; a real name (e.g. "Smithfield 5") shows as is */
+const precinctTitle = p => { const n = (p.n || '').trim() || p.id; return /[a-z]{3}/i.test(n) ? n : 'Precinct ' + n; };
+const precinctText = p => [precinctTitle(p), 'Census voting district ID ' + p.id + ' \u00b7 ' + countyName(p.c) + (p.ps ? ' \u00b7 Census pseudo-district' : '')];
+function showPrecinct(f, lngLat) {
+  const p = f.properties, [a, b] = precinctText(p);
+  map.setFilter('precinct-picked', ['==', ['get', 'id'], p.id]);
+  popup.setLngLat(lngLat).setDOMContent(h('div', {}, h('strong', {text: a}), h('span', {text: b}))).addTo(map);
+  const el = $('precinct-pick');
+  if (el) el.replaceChildren(h('span', {class: 'pick-cap', text: 'Selected precinct'}), h('b', {text: a}), h('small', {text: b}));
+}
+class DrillControl {
+  onAdd() { this.el = h('div', {class: 'maplibregl-ctrl drill-ctl', hidden: true, role: 'navigation', 'aria-label': 'Map level'}); drillCtl = this; updateDrillCtl(); return this.el; }
+  onRemove() { this.el.remove(); }
+}
+let drillCtl = null;
+function updateDrillCtl() {
+  const el = drillCtl?.el; if (!el) return;
+  if (!state.code) { el.hidden = true; el.replaceChildren(); return; }
+  el.hidden = false;
+  const sep = () => h('span', {class: 'sep', 'aria-hidden': 'true', text: '\u203a'});
+  const kids = [h('button', {type: 'button', class: 'drill-back', onclick: backOut, text: '\u2190 ' + (state.county ? nameOf(state.code) : 'All states'), 'aria-label': state.county ? 'Back to ' + nameOf(state.code) : 'Back to all states'}),
+    h('span', {class: 'crumbs'}, h('span', {class: 'c-us'}, h('button', {type: 'button', class: 'crumb', onclick: goHome, text: 'U.S.'}), sep()),
+      state.county ? h('span', {class: 'c-state'}, h('button', {type: 'button', class: 'crumb', onclick: closeCounty, text: nameOf(state.code)}), sep()) : h('b', {text: nameOf(state.code)}),
+      state.county ? h('b', {text: countyName(state.county)}) : null)];
+  el.replaceChildren(...kids.flat());
+}
+function drillBlock(code) { const box = h('div', {class: 'section drill', 'data-code': code}); fillDrillBlock(box, code); return box; }
+function fillDrillBlock(box, code) {
+  const n = nameOf(code), ready = drill.code === code && drill.counties.length, m = ready ? drill.meta : null;
+  const kids = [h('h3', {}, 'Counties and precincts', ready ? h('small', {text: String(drill.counties.length)}) : null)];
+  if (!ready) kids.push(h('p', {class: 'note', text: 'Loading county lines\u2026'}));
+  else {
+    kids.push(h('p', {class: 'note', text: 'Tap a county on the map, or pick one here, to see its precinct lines and names.'}),
+      h('label', {class: 'visually-hidden', for: 'county-pick-' + code, text: 'Pick a county in ' + n}),
+      h('select', {class: 'drill-select', id: 'county-pick-' + code, onchange: e => e.target.value && selectCounty(e.target.value)},
+        h('option', {value: '', text: 'Pick a county in ' + n + '\u2026'}), drill.counties.map(f => h('option', {value: f.properties.c, text: f.properties.n}))));
+    if (m?.note) kids.push(h('p', {class: 'caveats', text: m.note}));
+  }
+  box.replaceChildren(...kids);
+}
+function renderCounty(code, c) {
+  const f = drill.byC.get(c), np = f?.properties.np || 0, m = drill.meta, n = nameOf(code);
+  setPanel(...head({eyebrow: n + ' \u00b7 Precincts', title: countyName(c), back: closeCounty,
+    lede: np ? np.toLocaleString('en-US') + ' precincts (U.S. Census Bureau 2020 voting districts)' : 'Precinct lines aren\u2019t available for ' + n + ' (see the note below).'}),
+    np ? h('p', {id: 'precinct-pick', class: 'precinct-pick', text: 'Tap a precinct on the map to see its name and ID.'}) : null,
+    h('p', {class: 'caveats precinct-caveat'}, np ? PRECINCT_CAVEAT : null, m?.note ? [np ? ' ' : null, m.note] : null),
+    h('div', {class: 'actions open-guide'}, h('button', {type: 'button', class: 'btn', text: onChapters() ? 'Open the chapter card' : 'How to get in the room', onclick: () => openGuide(code)}),
+      h('button', {type: 'button', class: 'btn ghost', text: '\u2190 All of ' + n, onclick: closeCounty})),
+    onChapters() ? chaptersBlock(code) : helpBox(code));
+}
 
 /* ---------- panel ---------- */
 function setPanel(...kids) { $('panel').replaceChildren(...kids.flat(Infinity).filter(k => k != null && k !== false && k !== '')); }
@@ -129,6 +320,10 @@ function rowList(items) {
     h('strong', {text: it.title}), h('span', {class: 'num ' + (it.cls || ''), text: it.num}), it.sub ? h('small', {text: it.sub}) : null))));
 }
 function legend() {
+  legendBase();
+  if (state.code) $('legend').append(h('span', {class: 'hint drill-hint', text: state.county ? 'Lines: 2020 Census precincts (voting districts). Tap one for its name and ID.' : 'Lines: counties. Tap one to see its precincts.'}));
+}
+function legendBase() {
   const el = $('legend'), item = (c, t) => h('span', {class: 'sw'}, h('i', {style: 'background:' + c}), t);
   if (state.layer === 'chapters') el.replaceChildren(h('b', {text: 'Chapters'}), item(C_MEETING, 'State chapter'), item(C_LOCAL, 'Local chapter only'), item(C_NONE, 'No chapter yet'), h('span', {class: 'hint', text: 'Source: Young Patriots chapter directory'}));
   else el.replaceChildren(h('b', {text: 'GOP Party'}), item(C_MEETING, 'Meeting or caucus'), item(C_BALLOT, 'Primary ballot'), item(C_NONE, 'Not compiled'), h('span', {class: 'hint', text: 'Source: state party rules and state law · How the first party seat is filled'}));
@@ -254,14 +449,15 @@ function chapterCardContent(code) {
   const top = h('div', {class: 'guide-head'}, stateLogo(code),
     h('div', {class: 'guide-titles'}, h('p', {class: 'eyebrow', text: 'Young Patriots chapters'}), h('h2', {id: 'guide-title', text: n}),
       list.length ? h('span', {class: 'guide-chip ok', text: st === 'has' ? 'State chapter' : 'Local chapter'}) : h('span', {class: 'guide-chip no', text: 'No chapter yet'})), x);
-  const foot = h('div', {class: 'guide-foot'}, h('button', {type: 'button', class: 'btn ghost', text: 'Close', onclick: closeGuide}));
+  const foot = h('div', {class: 'guide-foot'}, h('button', {type: 'button', class: 'btn ghost', text: 'See counties and precincts', onclick: () => { closeGuide(); fitState(code); }}),
+    h('button', {type: 'button', class: 'btn ghost', text: 'Close', onclick: closeGuide}));
   return [top, h('div', {class: 'guide-body'}, chapterCardBody(code), foot)];
 }
 function renderChapterPanel(code) {
   const n = nameOf(code);
   setPanel(...head({eyebrow: 'Young Patriots chapters', title: n, back: () => goBack()}),
     h('div', {class: 'actions open-guide'}, h('button', {type: 'button', class: 'btn', text: 'Open the chapter card', onclick: () => openGuide(code)})),
-    chapterCardBody(code));
+    chapterCardBody(code), drillBlock(code));
 }
 
 /* ---------- share ---------- */
@@ -274,32 +470,65 @@ async function copyText(text) {
   ta.remove();
   return ok;
 }
-function shareControl(code) {
-  const link = shareLink(code), s = info(code);
+/* Share: on phones the native share sheet with the state's two cards (1080 x 1350 PNGs, drawn by war-map-cards.js, loaded on first use);
+   elsewhere, or if sharing files isn't supported, both cards download. States without a compiled guide share the link only. */
+let cardsP = null;
+function loadCards() {
+  if (!cardsP) cardsP = new Promise((resolve, reject) => {
+    const sc = h('script', {src: '/war_map/war-map-cards.js?v=20261215-wm10'});
+    sc.onload = () => window.YPACards ? resolve(window.YPACards) : reject(Error('cards'));
+    sc.onerror = () => { cardsP = null; sc.remove(); reject(Error('cards')); };
+    document.head.append(sc);
+  });
+  return cardsP;
+}
+const cardCtx = code => ({code, name: nameOf(code), s: info(code), shape: byCode.get(code), counties: drill.code === code && drill.counties.length ? drill.counties : null,
+  method: METHOD, email: EMAIL, x: XH, site: 'youngpatriotsamerica.com/war_map', colors: {meeting: C_MEETING, ballot: C_BALLOT}});
+function downloadFile(file) {
+  const url = URL.createObjectURL(file), a = h('a', {href: url, download: file.name});
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 8000);
+}
+async function shareCards(code) {
+  const lib = await loadCards(), files = await lib.files(cardCtx(code));
+  const data = {title: 'War Map \u00b7 ' + nameOf(code), text: 'How to get in the room in ' + nameOf(code) + ': ' + info(code).base_unit + '. @' + XH, url: shareLink(code)};
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({files})) {
+    try { await navigator.share({...data, files}); return 'Shared'; }
+    catch (e) { if (e.name === 'AbortError') return ''; /* otherwise download */ }
+  }
+  for (const f of files) { downloadFile(f); await new Promise(r => setTimeout(r, 400)); }
+  return 'Downloaded 2 images (1 of 2 and 2 of 2)';
+}
+function shareControl(code, compact) {
+  const link = shareLink(code), s = info(code), cardsOk = s?.status === 'compiled';
   const msg = h('span', {class: 'share-msg', role: 'status'});
   const say = t => { msg.textContent = t || ''; };
-  const share = h('button', {type: 'button', class: 'btn ghost share-btn', text: 'Share'});
+  const run = (btn, label, fn) => async () => { btn.disabled = true; say(label); try { say(await fn()); } catch (e) { console.warn(e); say('Something went wrong. Try again.'); } btn.disabled = false; };
+  const share = h('button', {type: 'button', class: 'btn ghost share-btn', text: cardsOk ? 'Share cards' : 'Share'});
   const copy = h('button', {type: 'button', class: 'btn ghost', text: 'Copy link'});
-  share.onclick = async () => {
-    const data = {title: 'War Map · ' + nameOf(code), text: 'How to get in the room in ' + nameOf(code) + (s?.status === 'compiled' ? ': ' + s.base_unit : '') + '. @' + XH, url: link};
-    if (matchMedia('(pointer: coarse)').matches && navigator.share) { try { await navigator.share(data); say('Shared'); return; } catch (e) { if (e.name === 'AbortError') return; } }
-    say((await copyText(link)) ? 'Link copied' : 'Copy this link: ' + link);
-  };
-  copy.onclick = async () => say((await copyText(link)) ? 'Link copied' : 'Copy this link: ' + link);
-  return h('div', {class: 'share'}, share, copy, msg);
+  share.onclick = cardsOk ? run(share, 'Making cards\u2026', () => shareCards(code)) : run(share, '', async () => {
+    const data = {title: 'War Map \u00b7 ' + nameOf(code), text: 'How to get in the room in ' + nameOf(code) + '. @' + XH, url: link};
+    if (matchMedia('(pointer: coarse)').matches && navigator.share) { try { await navigator.share(data); return 'Shared'; } catch (e) { if (e.name === 'AbortError') return ''; } }
+    return (await copyText(link)) ? 'Link copied' : 'Copy this link: ' + link;
+  });
+  copy.onclick = run(copy, '', async () => (await copyText(link)) ? 'Link copied' : 'Copy this link: ' + link);
+  return h('div', {class: 'share' + (compact ? ' share-guide' : '')}, share, compact ? null : copy, msg,
+    cardsOk && !compact ? h('p', {class: 'share-note', text: 'Share cards: two images of ' + nameOf(code) + '\u2019s guide, sized for X and Instagram.'}) : null);
 }
 
 /* ---------- select a state: modal first, panel behind ---------- */
-function selectState(code, {fly = true, open = true} = {}) {
+function selectState(code, {fly = true, open = true, county = null} = {}) {
   if (!byCode.has(code)) return;
   state.code = code;
   markState(code);
+  drillState(code, county);
   syncUrl();
-  if (fly) fitState(code);
+  if (fly && !county) fitState(code);
   renderState(code);
-  if (open) openGuide(code);
+  if (open && !county) openGuide(code);
 }
 function renderState(code) {
+  if (state.county && drill.code === code && drill.byC.has(state.county)) { renderCounty(code, state.county); return; }
   if (onChapters()) { renderChapterPanel(code); return; }
   const s = info(code), n = nameOf(code), back = () => goBack();
   const kids = [...head({eyebrow: 'State party guide', title: n, back,
@@ -309,13 +538,13 @@ function renderState(code) {
       h('p', {class: 'base'}, h('span', {text: 'Where it starts'}), s.base_unit),
       h('div', {class: 'actions open-guide'}, h('button', {type: 'button', class: 'btn', text: 'How to get in the room', onclick: () => openGuide(code)}),
         s.deep_link ? h('a', {class: 'btn ghost', href: s.deep_link.url, target: '_blank', rel: 'noopener', text: 'Precinct map ↗'}) : null),
-      steps(s), dates(s), helpBox(code), deep(s, code), chaptersBlock(code), rulesLine(s));
+      drillBlock(code), steps(s), dates(s), helpBox(code), deep(s, code), chaptersBlock(code), rulesLine(s));
   } else {
-    kids.push(notYet(code), h('div', {class: 'actions open-guide'}, h('button', {type: 'button', class: 'btn ghost', text: 'Open the state guide', onclick: () => openGuide(code)})), helpBox(code), chaptersBlock(code));
+    kids.push(notYet(code), h('div', {class: 'actions open-guide'}, h('button', {type: 'button', class: 'btn ghost', text: 'Open the state guide', onclick: () => openGuide(code)})), drillBlock(code), helpBox(code), chaptersBlock(code));
   }
   setPanel(kids);
 }
-function goBack() { state.code = null; markState(null); clearMarker(); syncUrl(); renderHome(); }
+function goBack() { state.code = null; clearDrill(); markState(null); clearMarker(); syncUrl(); renderHome(); }
 
 function guideContent(code) {
   if (onChapters()) return chapterCardContent(code);
@@ -323,7 +552,9 @@ function guideContent(code) {
   const x = h('button', {type: 'button', class: 'back', 'aria-label': 'Close', text: '×', onclick: closeGuide});
   const top = h('div', {class: 'guide-head'}, h('div', {class: 'guide-titles'}, h('p', {class: 'eyebrow', text: 'State party guide'}), h('h2', {id: 'guide-title', text: n}),
     s?.status === 'compiled' ? h('span', {class: 'guide-chip ok', text: 'Compiled from official sources'}) : !s ? h('span', {class: 'guide-chip no', text: 'Not yet compiled'}) : null), x);
-  const foot = h('div', {class: 'guide-foot'}, h('button', {type: 'button', class: 'btn ghost', text: 'Close', onclick: closeGuide}));
+  const foot = h('div', {class: 'guide-foot'}, s?.status === 'compiled' ? shareControl(code, true) : null,
+    h('button', {type: 'button', class: 'btn ghost', text: 'See counties and precincts', onclick: () => { closeGuide(); fitState(code); }}),
+    h('button', {type: 'button', class: 'btn ghost', text: 'Close', onclick: closeGuide}));
   if (!s) return [top, h('div', {class: 'guide-body'}, notYet(code), helpBox(code), chaptersBlock(code), foot)];
   return [top, h('div', {class: 'guide-body'},
     h('p', {class: 'lede', style: 'font-size:.92rem;color:#d6deea', text: s.summary}),
@@ -344,6 +575,7 @@ function syncUrl() {
   const q = new URLSearchParams();
   if (state.layer !== 'rules') q.set('layer', state.layer);
   if (state.code) q.set('state', state.code);
+  if (state.code && state.county) q.set('county', state.county);
   history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
 }
 function setTabs() { document.querySelectorAll('[data-layer]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layer === state.layer))); }
@@ -491,6 +723,7 @@ async function start() {
   map.addControl(new maplibregl.AttributionControl({compact: true, customAttribution: 'Outlines: U.S. Census Bureau · Rules: state parties, state law'}), 'bottom-right');
   map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'bottom-right');
   map.addControl(new HomeControl(), 'bottom-right');
+  map.addControl(new DrillControl(), 'top-right');
   popup = new maplibregl.Popup({closeButton: false, closeOnClick: false, offset: 14, maxWidth: '300px'});
   if (!map.isStyleLoaded()) await new Promise(resolve => map.once('style.load', resolve));
   map.on('styleimagemissing', e => { if (!map.hasImage(e.id)) map.addImage(e.id, {width: 1, height: 1, data: new Uint8Array(4)}); });
@@ -498,14 +731,15 @@ async function start() {
   if (map.getLayer('place_state')) map.setLayoutProperty('place_state', 'visibility', 'none'); /* the state fills carry their own names */
   addLayers();
   map.on('mousemove', onMove);
-  map.on('mouseout', () => { setHover(null); popup.remove(); });
+  map.on('mouseout', () => { setHover(null); hoverOn('precincts', null); hoverOn('counties', null); popup.remove(); });
   map.on('click', onClick);
   document.querySelectorAll('[data-layer]').forEach(b => b.onclick = () => setLayer(b.dataset.layer));
   $('guide').addEventListener('click', e => { if (e.target === $('guide')) closeGuide(); });
   wireSearch();
   setTabs(); legend();
   const pre = (q.get('state') || '').toUpperCase();
-  if (byCode.has(pre)) selectState(pre); else renderHome();
+  const pc = /^\d{3}$/.test(q.get('county') || '') ? q.get('county') : null;
+  if (byCode.has(pre)) selectState(pre, {county: pc}); else renderHome();
 }
 start().catch(e => {
   console.warn(e);

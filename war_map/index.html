@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400..800&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="/war_map/war-map.css?v=20261215-wm9">
+  <link rel="stylesheet" href="/war_map/war-map.css?v=20261215-wm10">
   <script src="/assets/site-config.js"></script>
 </head>
 <body>
@@ -52,7 +52,9 @@
         <p><b>GOP Party.</b> Each compiled state is built only from that state Republican Party's own rules or plan of organization, or from state election law. Every rule in a state's guide shows its citation, and the guide lists its sources with the date they were read. Dates the party hasn't published show as TBD. States marked "not yet compiled" haven't been checked yet. The data is public at <a href="data/states.json">data/states.json</a>.</p>
         <p><b>Chapters.</b> The official Young Patriots chapter directory (<a href="/data/chapters.json">/data/chapters.json</a>), the same list as <a href="/chapters/">Find a Chapter</a>.</p>
         <p><b>State outlines.</b> U.S. Census Bureau 2024 cartographic boundary file (cb_2024_us_state_20m, public domain), simplified for display.</p>
-        <p><b>Precinct maps.</b> Precinct-level maps need each state's official precinct boundaries and voter files, so they are added one state at a time. North Carolina's runs at <a href="https://www.youngpatriotsnc.com/war_map/" target="_blank" rel="noopener">youngpatriotsnc.com/war_map/</a>.</p>
+        <p><b>Counties.</b> U.S. Census Bureau 2024 cartographic boundary file (cb_2024_us_county_500k, public domain), simplified for display. Connecticut shows its nine planning regions, the Census county-equivalents since 2022.</p>
+        <p><b>Precincts.</b> U.S. Census Bureau 2020 TIGER/Line voting districts (tl_2020_&lt;state&gt;_vtd20, public domain), simplified for display. Precinct lines are from the U.S. Census Bureau's 2020 voting districts and may not match current precincts. Check with your county election office. California, Hawaii and Oregon have no 2020 Census voting districts, so they show counties only. Details: <a href="geo/SOURCES.md">geo/SOURCES.md</a>.</p>
+        <p><b>Precinct maps with more detail.</b> North Carolina's runs at <a href="https://www.youngpatriotsnc.com/war_map/" target="_blank" rel="noopener">youngpatriotsnc.com/war_map/</a>.</p>
       </details>
     </footer>
   </aside>
@@ -60,6 +62,6 @@
 </main>
 <dialog id="guide" class="guide" aria-labelledby="guide-title"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="/war_map/war-map.js?v=20261215-wm9"></script>
+<script src="/war_map/war-map.js?v=20261215-wm10"></script>
 </body>
 </html>
