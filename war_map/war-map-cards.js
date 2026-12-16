@@ -109,7 +109,7 @@ async function overviewCard(ctx) {
   fs = fitFont(g, s.base_unit, tw, 50, 30, 3, SERIF);
   g.fillStyle = s.method === 'ballot' ? '#f07a80' : '#e8c35a';
   for (const l of wrapAll(g, s.base_unit, tw).slice(0, 3)) { y += fs * 1.12; g.fillText(l, pad, y); }
-  g.font = SANS(700, 26); g.fillStyle = '#eef2f8'; y += 46; g.fillText(ctx.method[s.method] + '.', pad, y);
+  g.font = SANS(700, 26); g.fillStyle = '#eef2f8'; y += 46; g.fillText((ctx.code === 'NC' && s.method === 'meeting' ? 'Seats filled at a precinct meeting' : ctx.method[s.method]) + '.', pad, y);
   g.font = SANS(600, 25); g.fillStyle = '#c3cede';
   for (const l of sentencesThatFit(g, s.summary, tw, 4)) { y += 35; g.fillText(l, pad, y); }
   // key dates panel, scaled to leave room for the state shape
@@ -225,7 +225,7 @@ async function stepsCard(ctx) {
 const PRECINCT_CAVEAT = 'Precinct lines: U.S. Census Bureau 2020 voting districts; they may not match current precincts. Check with your county election office.';
 const countyTitle = n => (n || '').replace(/ city$/, ' City');
 function areaExplain(ctx) {
-  const lead = ctx.s.method === 'ballot' ? 'In ' + ctx.name + ', the first party seats are filled on the primary ballot: ' : 'In ' + ctx.name + ', the first party seats are filled at a precinct meeting or caucus: ';
+  const lead = ctx.s.method === 'ballot' ? 'In ' + ctx.name + ', the first party seats are filled on the primary ballot: ' : 'In ' + ctx.name + ', the first party seats are filled at ' + (ctx.code === 'NC' ? 'a precinct meeting' : 'a precinct meeting or caucus') + ': ';
   const b = String(ctx.s.base_unit || '').trim();
   return lead + b.charAt(0).toLowerCase() + b.slice(1) + (/[.!?]$/.test(b) ? '' : '.');
 }

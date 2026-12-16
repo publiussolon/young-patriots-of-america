@@ -481,7 +481,7 @@ async function copyText(text) {
 let cardsP = null;
 function loadCards() {
   if (!cardsP) cardsP = new Promise((resolve, reject) => {
-    const sc = h('script', {src: '/war_map/war-map-cards.js?v=20261215-wm12'});
+    const sc = h('script', {src: '/war_map/war-map-cards.js?v=20261216-wm14'});
     sc.onload = () => window.YPACards ? resolve(window.YPACards) : reject(Error('cards'));
     sc.onerror = () => { cardsP = null; sc.remove(); reject(Error('cards')); };
     document.head.append(sc);
@@ -552,9 +552,9 @@ function renderState(code) {
   if (onChapters()) { renderChapterPanel(code); return; }
   const s = info(code), n = nameOf(code), back = () => goBack();
   const kids = [...head({eyebrow: 'State party guide', title: n, back,
-    lede: s ? s.party.name + ' · ' + (s.method === 'ballot' ? 'First seat filled on the primary ballot' : 'First seat filled at a precinct meeting or caucus') : 'Party rules not yet compiled'}), shareControl(code)];
+    lede: s ? s.party.name + ' · ' + (s.method === 'ballot' ? 'First seat filled on the primary ballot' : code === 'NC' ? 'First seat filled at a precinct meeting' : 'First seat filled at a precinct meeting or caucus') : 'Party rules not yet compiled'}), shareControl(code)];
   if (s) {
-    kids.push(h('p', {class: 'state-status m-' + s.method}, h('i'), METHOD[s.method]),
+    kids.push(h('p', {class: 'state-status m-' + s.method}, h('i'), code === 'NC' && s.method === 'meeting' ? 'Seats filled at a precinct meeting' : METHOD[s.method]),
       h('p', {class: 'base'}, h('span', {text: 'Where it starts'}), s.base_unit),
       h('div', {class: 'actions open-guide'}, h('button', {type: 'button', class: 'btn', text: 'How to get in the room', onclick: () => openGuide(code)}),
         s.deep_link ? h('a', {class: 'btn ghost', href: s.deep_link.url, target: '_blank', rel: 'noopener', text: 'Precinct map ↗'}) : null),

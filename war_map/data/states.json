@@ -11,7 +11,7 @@
         "site": "https://www.nc.gop/"
       },
       "method": "meeting",
-      "base_unit": "Precinct Committee: Chair, Vice Chair and Secretary, elected at the Annual Precinct Meeting",
+      "base_unit": "Precinct Committee: Chair, Vice Chair and Secretary, elected at the Annual Precinct Meeting held in odd-numbered years",
       "summary": "North Carolina's party is built from the bottom up. Every year, registered Republicans meet by precinct to elect Delegates to their County Convention, and those Delegates elect Delegates to the Congressional District and State Conventions. Precinct officers are elected in odd-numbered years, so 2027 is an officer year.",
       "levels": [
         {
@@ -75,7 +75,7 @@
         {
           "label": "Eligibility cutoff",
           "value": "Jan 31, 2027",
-          "note": "Registered Republican in the precinct on the previous Jan 31, or newly eligible since Jan 1 by moving in or turning 18.",
+          "note": "Registered Republican in the precinct on the previous Jan 31, or registered there by the meeting if newly eligible since Jan 1 by moving into the precinct or turning 18.",
           "cite": "§3-302"
         },
         {
