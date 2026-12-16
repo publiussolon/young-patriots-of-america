@@ -36,7 +36,7 @@ const mailto = (subject, body) => 'mailto:' + EMAIL + '?subject=' + encodeURICom
 
 let map, popup, marker, hovered = null, selectedId = null;
 let states = [], byCode = new Map(), rules = {}, chapters = [], logos = new Set();
-const state = {layer: 'rules', code: null, county: null};
+const state = {layer: 'rules', code: null, county: null, precinct: null};
 
 /* ---------- data helpers ---------- */
 const info = code => rules[code] || null;
@@ -155,7 +155,7 @@ function onClick(e) {
    Outlines only, loaded per state on demand: geo/counties/<xx>.json (Census 2024 cartographic county boundaries) and
    geo/precincts/<xx>/<county fips>.json (Census 2020 voting districts), both TopoJSON. geo/index.json has counts and per-state notes.
    Nothing here says whether a party seat is filled or open. */
-const GEO_V = 'wm10';
+const GEO_V = 'wm11';
 const PRECINCT_CAVEAT = 'Precinct lines are from the U.S. Census Bureau\u2019s 2020 voting districts and may not match current precincts. Check with your county election office.';
 const geoCache = new Map();
 function geoGet(url) {
@@ -202,6 +202,7 @@ function hoverOn(src, id) {
   if (id != null) map.setFeatureState({source: src, id}, {hover: true});
 }
 function clearPrecincts() {
+  state.precinct = null;
   drill.precincts = []; drill.hover.precincts = null; setGeo('precincts', emptyFC());
   if (map?.getLayer('precinct-picked')) map.setFilter('precinct-picked', ['==', ['get', 'id'], '']);
 }
@@ -215,7 +216,7 @@ function clearDrill() {
   drill.seq++; drill.code = null; drill.counties = []; drill.byC = new Map(); drill.meta = null; drill.hover.counties = null;
   state.county = null; setGeo('counties', emptyFC()); setGeo('county-labels', emptyFC()); clearPrecincts(); paintCountyFocus(); updateDrillCtl(); legend();
 }
-async function drillState(code, county) {
+async function drillState(code, county, precinct) {
   const seq = ++drill.seq;
   state.county = null; clearPrecincts();
   if (drill.code !== code) { drill.code = code; drill.counties = []; drill.byC = new Map(); drill.meta = null; setGeo('counties', emptyFC()); setGeo('county-labels', emptyFC()); }
@@ -229,10 +230,10 @@ async function drillState(code, county) {
     setGeo('counties', {type: 'FeatureCollection', features: feats});
     setGeo('county-labels', {type: 'FeatureCollection', features: feats.map(f => ({type: 'Feature', properties: {n: f.properties.n.replace(/ (County|Parish)$/, ''), c: f.properties.c}, geometry: {type: 'Point', coordinates: labelPoint(f.geometry)}})).filter(f => f.geometry.coordinates)});
     document.querySelectorAll('.drill[data-code="' + code + '"]').forEach(b => fillDrillBlock(b, code));
-    if (county && drill.byC.has(county)) selectCounty(county);
+    if (county && drill.byC.has(county)) selectCounty(county, {precinct});
   } catch (e) { console.warn(e); if (seq === drill.seq) document.querySelectorAll('.drill[data-code="' + code + '"]').forEach(b => b.replaceChildren(h('h3', {text: 'Counties and precincts'}), h('p', {class: 'note', text: 'County lines could not load. Check your connection and try again.'}))); }
 }
-async function selectCounty(c, {fly = true} = {}) {
+async function selectCounty(c, {fly = true, precinct = null} = {}) {
   const code = drill.code, f = drill.byC.get(c);
   if (!code || !f) return;
   const seq = ++drill.seq;
@@ -246,6 +247,7 @@ async function selectCounty(c, {fly = true} = {}) {
     if (seq !== drill.seq) return;
     drill.precincts = topoFeatures(topo);
     setGeo('precincts', {type: 'FeatureCollection', features: drill.precincts});
+    if (precinct) { const pf = drill.precincts.find(f => f.properties.id === precinct); if (pf) { const pt = labelPoint(pf.geometry); showPrecinct(pf, pt || map.getCenter()); } }
   } catch (e) { console.warn(e); if (seq === drill.seq) { const el = $('precinct-pick'); if (el) el.textContent = 'Precinct lines could not load. Check your connection and try again.'; } }
 }
 function closeCounty() {
@@ -259,10 +261,15 @@ const precinctTitle = p => { const n = (p.n || '').trim() || p.id; return /[a-z]
 const precinctText = p => [precinctTitle(p), 'Census voting district ID ' + p.id + ' \u00b7 ' + countyName(p.c) + (p.ps ? ' \u00b7 Census pseudo-district' : '')];
 function showPrecinct(f, lngLat) {
   const p = f.properties, [a, b] = precinctText(p);
+  state.precinct = p.id; syncUrl();
+  document.querySelectorAll('#panel .share-county').forEach(e => e.remove());
   map.setFilter('precinct-picked', ['==', ['get', 'id'], p.id]);
   popup.setLngLat(lngLat).setDOMContent(h('div', {}, h('strong', {text: a}), h('span', {text: b}))).addTo(map);
   const el = $('precinct-pick');
-  if (el) el.replaceChildren(h('span', {class: 'pick-cap', text: 'Selected precinct'}), h('b', {text: a}), h('small', {text: b}));
+  if (el) el.replaceChildren(h('span', {class: 'pick-cap', text: 'Selected precinct'}), h('b', {text: a}), h('small', {text: b}),
+    info(state.code)?.status === 'compiled' ? shareControl(state.code, 'precinct') : null);
+  popup.setDOMContent(h('div', {}, h('strong', {text: a}), h('span', {text: b}),
+    info(state.code)?.status === 'compiled' ? h('button', {type: 'button', class: 'popup-share', text: 'Share cards', onclick: async e => { const btn = e.currentTarget; btn.disabled = true; btn.textContent = 'Making cards\u2026'; try { const r = await shareCards(state.code, 'precinct'); btn.textContent = r || 'Share cards'; } catch (err) { console.warn(err); btn.textContent = 'Try again'; } btn.disabled = false; }}) : null));
 }
 class DrillControl {
   onAdd() { this.el = h('div', {class: 'maplibregl-ctrl drill-ctl', hidden: true, role: 'navigation', 'aria-label': 'Map level'}); drillCtl = this; updateDrillCtl(); return this.el; }
@@ -299,6 +306,7 @@ function renderCounty(code, c) {
   setPanel(...head({eyebrow: n + ' \u00b7 Precincts', title: countyName(c), back: closeCounty,
     lede: np ? np.toLocaleString('en-US') + ' precincts (U.S. Census Bureau 2020 voting districts)' : 'Precinct lines aren\u2019t available for ' + n + ' (see the note below).'}),
     np ? h('p', {id: 'precinct-pick', class: 'precinct-pick', text: 'Tap a precinct on the map to see its name and ID.'}) : null,
+    info(code)?.status === 'compiled' && !state.precinct ? shareControl(code, 'county') : null,
     h('p', {class: 'caveats precinct-caveat'}, np ? PRECINCT_CAVEAT : null, m?.note ? [np ? ' ' : null, m.note] : null),
     h('div', {class: 'actions open-guide'}, h('button', {type: 'button', class: 'btn', text: onChapters() ? 'Open the chapter card' : 'How to get in the room', onclick: () => openGuide(code)}),
       h('button', {type: 'button', class: 'btn ghost', text: '\u2190 All of ' + n, onclick: closeCounty})),
@@ -475,7 +483,7 @@ async function copyText(text) {
 let cardsP = null;
 function loadCards() {
   if (!cardsP) cardsP = new Promise((resolve, reject) => {
-    const sc = h('script', {src: '/war_map/war-map-cards.js?v=20261215-wm10'});
+    const sc = h('script', {src: '/war_map/war-map-cards.js?v=20261215-wm11'});
     sc.onload = () => window.YPACards ? resolve(window.YPACards) : reject(Error('cards'));
     sc.onerror = () => { cardsP = null; sc.remove(); reject(Error('cards')); };
     document.head.append(sc);
@@ -489,9 +497,21 @@ function downloadFile(file) {
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 8000);
 }
-async function shareCards(code) {
-  const lib = await loadCards(), files = await lib.files(cardCtx(code));
-  const data = {title: 'War Map \u00b7 ' + nameOf(code), text: 'How to get in the room in ' + nameOf(code) + ': ' + info(code).base_unit + '. @' + XH, url: shareLink(code)};
+const areaLink = (code, county, precinct) => location.origin + location.pathname + '?state=' + code + (county ? '&county=' + county : '') + (county && precinct ? '&precinct=' + encodeURIComponent(precinct) : '');
+function areaCtx(code, level) {
+  const c = state.county, pf = level === 'precinct' ? drill.precincts.find(f => f.properties.id === state.precinct) : null;
+  return {...cardCtx(code), level: pf ? 'precinct' : 'county', county: c, countyName: countyName(c), countyFeature: drill.byC.get(c) || null,
+    precincts: drill.precincts.length ? drill.precincts : null, precinctFeature: pf || null, precinctId: pf?.properties.id,
+    precinctTitle: pf ? precinctTitle(pf.properties) : null, precinctPseudo: !!pf?.properties.ps};
+}
+async function shareCards(code, level) {
+  const lib = await loadCards();
+  const area = (level === 'county' || level === 'precinct') && state.county && drill.code === code;
+  const ctx = area ? areaCtx(code, level) : cardCtx(code);
+  const files = await lib.files(ctx);
+  const place = ctx.level === 'precinct' ? ctx.precinctTitle + ', ' + ctx.countyName : ctx.level === 'county' ? ctx.countyName : nameOf(code);
+  const data = {title: 'War Map \u00b7 ' + place, text: 'How to get in the room in ' + place + (ctx.level ? ', ' + nameOf(code) : '') + ': ' + info(code).base_unit + '. @' + XH,
+    url: ctx.level ? areaLink(code, ctx.county, ctx.level === 'precinct' ? ctx.precinctId : null) : shareLink(code)};
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({files})) {
     try { await navigator.share({...data, files}); return 'Shared'; }
     catch (e) { if (e.name === 'AbortError') return ''; /* otherwise download */ }
@@ -500,28 +520,30 @@ async function shareCards(code) {
   return 'Downloaded 2 images (1 of 2 and 2 of 2)';
 }
 function shareControl(code, compact) {
-  const link = shareLink(code), s = info(code), cardsOk = s?.status === 'compiled';
+  const level = compact === 'county' || compact === 'precinct' ? compact : null;
+  const link = level ? areaLink(code, state.county, level === 'precinct' ? state.precinct : null) : shareLink(code), s = info(code), cardsOk = s?.status === 'compiled';
   const msg = h('span', {class: 'share-msg', role: 'status'});
   const say = t => { msg.textContent = t || ''; };
   const run = (btn, label, fn) => async () => { btn.disabled = true; say(label); try { say(await fn()); } catch (e) { console.warn(e); say('Something went wrong. Try again.'); } btn.disabled = false; };
   const share = h('button', {type: 'button', class: 'btn ghost share-btn', text: cardsOk ? 'Share cards' : 'Share'});
   const copy = h('button', {type: 'button', class: 'btn ghost', text: 'Copy link'});
-  share.onclick = cardsOk ? run(share, 'Making cards\u2026', () => shareCards(code)) : run(share, '', async () => {
+  share.onclick = cardsOk ? run(share, 'Making cards\u2026', () => shareCards(code, level)) : run(share, '', async () => {
     const data = {title: 'War Map \u00b7 ' + nameOf(code), text: 'How to get in the room in ' + nameOf(code) + '. @' + XH, url: link};
     if (matchMedia('(pointer: coarse)').matches && navigator.share) { try { await navigator.share(data); return 'Shared'; } catch (e) { if (e.name === 'AbortError') return ''; } }
     return (await copyText(link)) ? 'Link copied' : 'Copy this link: ' + link;
   });
   copy.onclick = run(copy, '', async () => (await copyText(link)) ? 'Link copied' : 'Copy this link: ' + link);
-  return h('div', {class: 'share' + (compact ? ' share-guide' : '')}, share, compact ? null : copy, msg,
-    cardsOk && !compact ? h('p', {class: 'share-note', text: 'Share cards: two images of ' + nameOf(code) + '\u2019s guide, sized for X and Instagram.'}) : null);
+  const what = level === 'precinct' ? 'this precinct' : level === 'county' ? countyName(state.county) : nameOf(code) + '\u2019s guide';
+  return h('div', {class: 'share' + (compact === true ? ' share-guide' : '') + (level ? ' share-' + level : '')}, share, compact === true ? null : copy, msg,
+    cardsOk && compact !== true ? h('p', {class: 'share-note', text: 'Share cards: two images for ' + what + ', sized for X and Instagram.'}) : null);
 }
 
 /* ---------- select a state: modal first, panel behind ---------- */
-function selectState(code, {fly = true, open = true, county = null} = {}) {
+function selectState(code, {fly = true, open = true, county = null, precinct = null} = {}) {
   if (!byCode.has(code)) return;
   state.code = code;
   markState(code);
-  drillState(code, county);
+  drillState(code, county, precinct);
   syncUrl();
   if (fly && !county) fitState(code);
   renderState(code);
@@ -576,6 +598,7 @@ function syncUrl() {
   if (state.layer !== 'rules') q.set('layer', state.layer);
   if (state.code) q.set('state', state.code);
   if (state.code && state.county) q.set('county', state.county);
+  if (state.code && state.county && state.precinct) q.set('precinct', state.precinct);
   history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
 }
 function setTabs() { document.querySelectorAll('[data-layer]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layer === state.layer))); }
@@ -739,7 +762,8 @@ async function start() {
   setTabs(); legend();
   const pre = (q.get('state') || '').toUpperCase();
   const pc = /^\d{3}$/.test(q.get('county') || '') ? q.get('county') : null;
-  if (byCode.has(pre)) selectState(pre, {county: pc}); else renderHome();
+  const pp = q.get('precinct');
+  if (byCode.has(pre)) selectState(pre, {county: pc, precinct: pc && pp ? pp : null}); else renderHome();
 }
 start().catch(e => {
   console.warn(e);

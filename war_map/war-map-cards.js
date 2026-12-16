@@ -18,7 +18,15 @@ function wrapAll(g, text, maxW) {
   let line = '';
   for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
   if (line) lines.push(line);
-  return lines;
+  // a single word wider than the line (long Census precinct names joined by slashes) breaks after a slash
+  const out = [];
+  for (const l of lines) {
+    if (g.measureText(l).width <= maxW || !l.includes('/')) { out.push(l); continue; }
+    let cur = '';
+    for (const part of l.split(/(?<=\/)/)) { const t = cur + part; if (cur && g.measureText(t).width > maxW) { out.push(cur); cur = part; } else cur = t; }
+    if (cur) out.push(cur);
+  }
+  return out;
 }
 /* whole sentences only, up to maxLines: never cut a sentence mid-way */
 function sentencesThatFit(g, text, maxW, maxLines) {
@@ -30,6 +38,16 @@ function sentencesThatFit(g, text, maxW, maxLines) {
 function fitFont(g, text, maxW, size, min, maxLines, font) {
   for (let s = size; s >= min; s -= 2) { g.font = font(s); if (wrapAll(g, text, maxW).length <= maxLines) return s; }
   g.font = font(min); return min;
+}
+/* records where text is drawn, so a check can flag text that runs past the margins or into the footer */
+function auditCanvas(cv, g) {
+  cv.__text = [];
+  const orig = g.fillText.bind(g);
+  g.fillText = (t, x, y, ...r) => {
+    const w = g.measureText(String(t)).width, right = g.textAlign === 'center' ? x + w / 2 : g.textAlign === 'right' ? x : x + w, left = g.textAlign === 'center' ? x - w / 2 : g.textAlign === 'right' ? x - w : x;
+    cv.__text.push({t: String(t), left: Math.round(left), right: Math.round(right), y: Math.round(y)});
+    return orig(t, x, y, ...r);
+  };
 }
 function frame(g, W, H, tag, im) {
   const spacing = v => { if ('letterSpacing' in g) g.letterSpacing = v; };
@@ -140,7 +158,8 @@ async function stepsCard(ctx) {
   frame(g, W, H, '2/2', im);
   const limit = footer(g, W, H, ctx) + 6;
   const C = {
-    cap: 'Get in the room \u00b7 ' + ctx.name, head: 'How to get in the room in ' + ctx.name,
+    cap: ctx.level === 'precinct' ? 'Get in the room \u00b7 ' + ctx.precinctTitle + ' \u00b7 ' + countyTitle(ctx.countyName) : ctx.level === 'county' ? 'Get in the room \u00b7 ' + countyTitle(ctx.countyName) + ', ' + ctx.name : 'Get in the room \u00b7 ' + ctx.name,
+    head: ctx.level === 'precinct' ? 'How to get in the room in your precinct' : ctx.level === 'county' ? 'How to get in the room in ' + countyTitle(ctx.countyName) : 'How to get in the room in ' + ctx.name,
     why: s.method === 'ballot' ? 'These seats are won by the people who file and run. Party leadership starts here.' : 'These seats are filled by the people who show up. Party leadership starts here.',
     steps: s.steps.map(st => ({title: st.title, body: st.body})),
     ctaHead: 'Want help running?', ctaBody: 'Reach out and we\u2019ll help you coordinate people who can show up and vote for you.',
@@ -154,7 +173,8 @@ async function stepsCard(ctx) {
     const txt = (t, x, y, font, color) => O(() => { g.font = font; g.fillStyle = color; g.fillText(t, x, y); });
     const lines = (arr, x, y, font, color, lh) => { for (const l of arr) { y += lh; txt(l, x, y, font, color); } return y; };
     let y = pad + 100;
-    g.font = SANS(800, z('cap')); capT(C.cap, pad, y, z('cap'), '#f07a80');
+    const capSize = (() => { let cs = z('cap'); g.font = SANS(800, cs); spacing(Math.round(cs / 6) + 'px'); while (g.measureText(C.cap.toUpperCase()).width > W - 2 * pad && cs > 11) { cs -= .5; g.font = SANS(800, cs); spacing(Math.round(cs / 6) + 'px'); } return cs; })();
+    capT(C.cap, pad, y, capSize, '#f07a80');
     g.font = SERIF(z('head'));
     y = lines(wrapAll(g, C.head, W - 2 * pad), pad, y + 8 * k, SERIF(z('head')), '#ffffff', z('head') * 1.1);
     g.font = SANS(600, z('why')); y = lines(wrapAll(g, C.why, W - 2 * pad), pad, y + 2 * k, SANS(600, z('why')), '#8fa0b8', z('why') * 1.3);
@@ -191,11 +211,139 @@ async function stepsCard(ctx) {
   cv.__scale = k;
   return cv;
 }
+
+/* ---------- County and precinct cards (Dec 15, 2026) ----------
+   Same two-card set, 1080 x 1350, for a selected county or precinct. Card 1: the area's name, how many Census 2020 voting districts
+   it has (neutral; never filled or open), what the state's first party seat is and how it is filled, the state's key dates, and the
+   county outline with its precinct lines (one neutral color; a precinct card highlights that precinct in one gold). Card 2: how to get
+   in the room, with the state guide's own steps. Everything comes from states.json and the Census files; no meeting places or times. */
+const PRECINCT_CAVEAT = 'Precinct lines: U.S. Census Bureau 2020 voting districts; they may not match current precincts. Check with your county election office.';
+const countyTitle = n => (n || '').replace(/ city$/, ' City');
+function areaExplain(ctx) {
+  const lead = ctx.s.method === 'ballot' ? 'In ' + ctx.name + ', the first party seats are filled on the primary ballot: ' : 'In ' + ctx.name + ', the first party seats are filled at a precinct meeting or caucus: ';
+  const b = String(ctx.s.base_unit || '').trim();
+  return lead + b.charAt(0).toLowerCase() + b.slice(1) + (/[.!?]$/.test(b) ? '' : '.');
+}
+function countyArt(g, ctx, [x0, y0, x1, y1]) {
+  const cf = ctx.countyFeature; if (!cf || y1 - y0 < 70) return false;
+  const polys = polysOf(cf.geometry);
+  let b = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const p of polys) for (const [lon, lat] of p[0]) { b = [Math.min(b[0], lon), Math.min(b[1], lat), Math.max(b[2], lon), Math.max(b[3], lat)]; }
+  const k = Math.cos((b[1] + b[3]) / 2 * Math.PI / 180), sw = (b[2] - b[0]) * k, sh = b[3] - b[1];
+  const s = Math.min((x1 - x0) / sw, (y1 - y0) / sh), ox = x0 + ((x1 - x0) - sw * s) / 2, oy = y0 + ((y1 - y0) - sh * s) / 2;
+  const P = ([lon, lat]) => [ox + (lon - b[0]) * k * s, oy + (b[3] - lat) * s];
+  const path = ps => { g.beginPath(); for (const p of ps) for (const ring of p) ring.forEach((pt, i) => { const [x, y] = P(pt); i ? g.lineTo(x, y) : g.moveTo(x, y); }); };
+  path(polys); g.fillStyle = '#33445f'; g.fill('evenodd');
+  const picked = ctx.precinctFeature;
+  if (picked) { path(polysOf(picked.geometry)); g.fillStyle = '#ffd166'; g.fill('evenodd'); }
+  if (ctx.precincts?.length) {
+    g.strokeStyle = 'rgba(231,237,246,.55)'; g.lineWidth = .9;
+    for (const f of ctx.precincts) { path(polysOf(f.geometry)); g.stroke(); }
+  }
+  path(polys); g.strokeStyle = '#eef2f8'; g.lineWidth = 2.5; g.stroke();
+  if (picked) {
+    const pp = polysOf(picked.geometry);
+    path(pp); g.strokeStyle = '#ffd166'; g.lineWidth = 3; g.stroke();
+    let pb = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const p of pp) for (const [lon, lat] of p[0]) { const [x, y] = P([lon, lat]); pb = [Math.min(pb[0], x), Math.min(pb[1], y), Math.max(pb[2], x), Math.max(pb[3], y)]; }
+    if (Math.max(pb[2] - pb[0], pb[3] - pb[1]) < 26) { g.beginPath(); g.arc((pb[0] + pb[2]) / 2, (pb[1] + pb[3]) / 2, 24, 0, 2 * Math.PI); g.lineWidth = 3; g.stroke(); }
+  }
+  return true;
+}
+/* count line: neutral; "precincts" only when the Census marks none of the county's voting districts as pseudo */
+function countLine(ctx) {
+  const n = ctx.precincts?.length || 0;
+  if (!n) return null;
+  const ps = ctx.precincts.filter(f => f.properties.ps).length;
+  if (ps === n) return n.toLocaleString('en-US') + ' Census voting district' + (n === 1 ? '' : 's');
+  return n.toLocaleString('en-US') + ' precinct' + (n === 1 ? '' : 's') + (ps ? ' (Census 2020 voting districts)' : '');
+}
+async function areaCard(ctx) {
+  await fontsReady(); const im = await badge();
+  const W = 1080, H = 1350, pad = 80, s = ctx.s, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'), tw = W - 2 * pad, prec = ctx.level === 'precinct';
+  auditCanvas(cv, g);
+  const spacing = v => { if ('letterSpacing' in g) g.letterSpacing = v; };
+  frame(g, W, H, '1/2', im);
+  const limit = footer(g, W, H, ctx);
+  let y = pad + 140;
+  const cname = countyTitle(ctx.countyName);
+  g.fillStyle = '#f07a80'; g.font = SANS(800, 20); spacing('3px');
+  const eb = prec ? 'PRECINCT LEADERSHIP \u00b7 ' + cname.toUpperCase() + ', ' + ctx.name.toUpperCase() : 'PRECINCT LEADERSHIP \u00b7 ' + ctx.name.toUpperCase();
+  let ebs = fitFont(g, eb, tw, 20, 13, 1, sz => SANS(800, sz)); spacing(Math.round(ebs / 6) + 'px');
+  while (g.measureText(eb).width > tw && ebs > 11) { ebs--; g.font = SANS(800, ebs); }
+  g.fillText(eb, pad, y); spacing('0px');
+  y += 22;
+  const title = prec ? ctx.precinctTitle : cname;
+  const fs = fitFont(g, title, tw, 96, 40, 2, SERIF);
+  g.fillStyle = '#ffffff';
+  for (const l of wrapAll(g, title, tw).slice(0, 2)) { y += fs * 1.04; g.fillText(l, pad, y); }
+  if (prec) { y += 44; g.fillStyle = '#a4b2c8'; g.font = SANS(600, 30); g.fillText(cname + ', ' + ctx.name, pad, y); }
+  y += prec ? 28 : 30;
+  g.fillStyle = '#c8323b'; g.fillRect(pad, y, 56, 4); y += 8;
+  const cl = countLine(ctx);
+  if (!prec && cl) {
+    const cf2 = fitFont(g, cl, tw, 58, 34, 1, SERIF);
+    g.fillStyle = '#f07a80'; y += cf2 * 1.1; g.fillText(cl, pad, y);
+  }
+  g.font = SANS(600, 27); g.fillStyle = '#eef2f8'; y += 16;
+  for (const l of wrapAll(g, areaExplain(ctx), tw).slice(0, 4)) { y += 38; g.fillText(l, pad, y); }
+  y += 6;
+  const rows = (s.timing || []).filter(t => t && t.label);
+  const panel = (S, maxRows, draw, y0) => {
+    const P = 24 * S, iw = tw - 2 * P, L = 15 * S, V = 34 * S, N = 20 * S, NL = 26 * S, F = 16 * S;
+    let yy = y0 + P; const ops = [];
+    ops.push(() => { g.font = SANS(800, 16 * S); spacing(Math.round(16 * S / 6) + 'px'); g.fillStyle = '#f07a80'; g.fillText('KEY DATES', pad + P, y0 + P + 16 * S); spacing('0px'); });
+    yy += 16 * S + 2 * S;
+    let shown = 0;
+    for (const r of rows.slice(0, maxRows)) {
+      g.font = SANS(600, N); const nl = r.note ? wrapAll(g, r.note, iw) : [];
+      const note = nl.length > 2 ? nl.slice(0, 2).map((l, i) => i === 1 ? l.replace(/[\s,;:]*\S*$/, '') + '\u2026' : l) : nl;
+      const top = yy, lb = top + 18 * S + L, vb = lb + V * 1.1;
+      ops.push(() => { g.font = SANS(800, L); spacing('2px'); g.fillStyle = '#a4b2c8'; g.fillText(r.label.toUpperCase(), pad + P, lb); spacing('0px');
+        g.font = SERIF(V); g.fillStyle = '#ffffff'; g.fillText(r.value, pad + P, vb);
+        g.font = SANS(600, N); g.fillStyle = '#c3cede'; note.forEach((l, i) => g.fillText(l, pad + P, vb + (i + 1) * NL)); });
+      yy = vb + note.length * NL + 4 * S; shown++;
+    }
+    const more = rows.length > shown ? (rows.length - shown) + ' more date' + (rows.length - shown > 1 ? 's' : '') + ' in the full guide. ' : '';
+    g.font = SANS(600, F); const fl = wrapAll(g, more + 'TBD = not fixed by the rules. Confirm with your county or state party.', iw);
+    const ft = yy + 10 * S;
+    ops.push(() => { g.font = SANS(600, F); g.fillStyle = '#8fa0b8'; fl.forEach((l, i) => g.fillText(l, pad + P, ft + (i + 1) * F * 1.35)); });
+    yy = ft + fl.length * F * 1.35 + P;
+    const hh = yy - y0;
+    if (draw) {
+      g.fillStyle = '#101d33'; g.strokeStyle = '#2a3a55'; g.lineWidth = 2;
+      g.beginPath(); g.roundRect ? g.roundRect(pad, y0, tw, hh, 14) : g.rect(pad, y0, tw, hh); g.fill(); g.stroke();
+      ops.forEach(f => f());
+    }
+    return hh;
+  };
+  y += 30;
+  const hasArt = !!ctx.countyFeature, hasPrec = !!(ctx.precincts?.length);
+  const cavLines = hasPrec ? 2 : 0;
+  const cavH = cavLines ? 50 : 0;
+  const artMin = hasArt ? 190 : 0;
+  let S = 1.15, rowsMax = Math.min(rows.length, 4), reserve = artMin;
+  const fits = () => y + panel(S, rowsMax, false, y) + reserve + cavH <= limit;
+  while (!fits()) { if (S > .95) S -= .05; else if (rowsMax > 2) { rowsMax--; S = 1.15; } else if (reserve) { reserve = 0; S = 1.15; } else if (S > .8) S -= .05; else break; }
+  const ph = panel(S, rowsMax, true, y);
+  const artBottom = limit - cavH - 4;
+  let drew = false;
+  if (hasArt && artBottom - (y + ph + 24) >= 90) drew = countyArt(g, ctx, [pad + 40, y + ph + 24, W - pad - 40, artBottom]);
+  if (hasPrec) {
+    g.font = SANS(600, 17); g.fillStyle = '#8fa0b8';
+    const ls = wrapAll(g, PRECINCT_CAVEAT + (prec && ctx.precinctPseudo ? ' This area is a Census pseudo voting district.' : ''), tw, 3);
+    ls.slice(0, 2).forEach((l, i) => { g.textAlign = drew ? 'center' : 'left'; g.fillText(l, drew ? W / 2 : pad, limit - 22 + (i - (Math.min(ls.length, 2) - 1)) * 22); });
+    g.textAlign = 'left';
+  }
+  return cv;
+}
+
 const blob = cv => new Promise((resolve, reject) => cv.toBlob(b => b ? resolve(b) : reject(Error('png')), 'image/png'));
-async function canvases(ctx) { return [await overviewCard(ctx), await stepsCard(ctx)]; }
+async function canvases(ctx) { return ctx.level ? [await areaCard(ctx), await stepsCard(ctx)] : [await overviewCard(ctx), await stepsCard(ctx)]; }
 async function files(ctx) {
   const cvs = await canvases(ctx);
-  return Promise.all(cvs.map(async (cv, i) => new File([await blob(cv)], 'ypa-war-map-' + ctx.code.toLowerCase() + '-' + (i + 1) + 'of2.png', {type: 'image/png'})));
+  return Promise.all(cvs.map(async (cv, i) => new File([await blob(cv)], 'ypa-war-map-' + ctx.code.toLowerCase() + (ctx.level ? '-' + ctx.county + (ctx.level === 'precinct' ? '-precinct-' + String(ctx.precinctId).replace(/[^\w-]+/g, '-') : '') : '') + '-' + (i + 1) + 'of2.png', {type: 'image/png'})));
 }
 window.YPACards = {canvases, files};
 })();

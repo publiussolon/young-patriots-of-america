@@ -413,3 +413,9 @@ cite { font-style: normal; font-size: .72rem; font-weight: 700; color: #8fa0b8; 
   .drill-ctl .drill-back { padding: 7px 10px; }
 }
 @media (max-width: 480px) { .drill-ctl .c-us, .drill-ctl .c-state { display: none; } }
+
+/* Share cards for a selected county or precinct */
+.precinct-pick .share { margin: 10px 0 0; }
+.precinct-pick .share .btn { min-height: 40px; }
+.maplibregl-popup-content .popup-share { display: block; margin-top: 8px; width: 100%; min-height: 40px; border: 1px solid #3a4c6a; border-radius: 8px; background: none; color: var(--text); font-weight: 700; font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; padding: 8px 12px; cursor: pointer; }
+.maplibregl-popup-content .popup-share:disabled { opacity: .6; }
