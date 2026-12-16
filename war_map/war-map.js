@@ -589,6 +589,8 @@ function openGuide(code) {
   inner.scrollTop = 0; inner.focus({preventScroll: true});
 }
 function closeGuide() { const d = $('guide'); if (d.open) d.close ? d.close() : d.removeAttribute('open'); }
+/* A guide opened by a search: when it closes (X, Close, backdrop, Escape), land on the map. */
+let fromSearch = false;
 
 /* ---------- URL, layers ---------- */
 function syncUrl() {
@@ -683,7 +685,7 @@ function choose(r) {
   searchInput.value = r.name;
   status('');
   if (r.magicKey) return geocode(r.name, r.magicKey);
-  if (r.code) { clearMarker(); return selectState(r.code); }
+  if (r.code) { clearMarker(); selectState(r.code); fromSearch = true; return revealMap(); }
 }
 function clearMarker() { marker?.remove(); marker = null; }
 async function geocode(text, magicKey) {
@@ -705,11 +707,52 @@ async function geocode(text, magicKey) {
     clearMarker();
     marker = new maplibregl.Marker({element: h('div', {class: 'marker'})}).setLngLat(point).addTo(map);
     selectState(code);
+    fromSearch = true;
     status(best.address + ' · ' + nameOf(code));
+    revealMap();
   } catch (e) {
     if (controller === geocoding) status(e.name === 'AbortError' ? 'Address lookup timed out. Try again.' : 'Address lookup is unavailable. Pick your state on the map.');
   } finally { clearTimeout(timer); }
 }
+/* ---------- Bring the map into view after a search (phones stack the search below the map) ---------- */
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+function stickyTopOffset() {
+  let off = 0;
+  for (const el of document.body.querySelectorAll('*')) {
+    const cs = getComputedStyle(el);
+    if ((cs.position === 'fixed' || cs.position === 'sticky') && cs.display !== 'none' && cs.visibility !== 'hidden') {
+      const r = el.getBoundingClientRect();
+      if (r.height > 0 && r.top <= off + 1 && r.bottom > off && r.width >= innerWidth * 0.5 && r.height < innerHeight * 0.4) off = r.bottom;
+    }
+  }
+  return off;
+}
+/* Scroll so the top of the map sits just below any sticky header. Skips the scroll when the map is already mostly visible. */
+function showMap() {
+  const el = $('map'); if (!el) return;
+  const r = el.getBoundingClientRect(), off = stickyTopOffset(), vh = innerHeight;
+  const visible = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, off));
+  const mostly = visible >= 0.6 * Math.min(r.height, vh - off);
+  if (mostly && r.top >= off - 2) return; /* mostly visible and its top isn't cut off */
+  const top = Math.max(0, scrollY + r.top - off - 8);
+  if (Math.abs(top - scrollY) < 2) return;
+  window.scrollTo({top, behavior: reduceMotion.matches ? 'auto' : 'smooth'});
+}
+let revealTimers = [], revealWatch = null;
+function revealMap() {
+  if (document.activeElement === searchInput) searchInput.blur(); /* close the phone keyboard */
+  revealTimers.forEach(clearTimeout); revealWatch?.disconnect();
+  requestAnimationFrame(() => requestAnimationFrame(showMap));
+  /* Panel content can load in after the search (county precinct lists), which moves the page; re-check for a moment. */
+  revealTimers = [250, 700, 1400].map(ms => setTimeout(showMap, ms));
+  revealWatch = new ResizeObserver(() => showMap());
+  revealWatch.observe(document.body);
+  revealTimers.push(setTimeout(() => { revealWatch?.disconnect(); revealWatch = null; }, 1800));
+  const stop = () => { revealTimers.forEach(clearTimeout); revealWatch?.disconnect(); revealWatch = null; };
+  addEventListener('touchstart', stop, {once: true, passive: true});
+  addEventListener('wheel', stop, {once: true, passive: true});
+}
+
 function wireSearch() {
   searchInput.addEventListener('input', suggest);
   searchInput.addEventListener('blur', () => setTimeout(closeList, 120));
@@ -756,6 +799,7 @@ async function start() {
   map.on('click', onClick);
   document.querySelectorAll('[data-layer]').forEach(b => b.onclick = () => setLayer(b.dataset.layer));
   $('guide').addEventListener('click', e => { if (e.target === $('guide')) closeGuide(); });
+  $('guide').addEventListener('close', () => { if (!fromSearch) return; fromSearch = false; if (document.activeElement === searchInput) searchInput.blur(); revealMap(); });
   wireSearch();
   setTabs(); legend();
   const pre = (q.get('state') || '').toUpperCase();
