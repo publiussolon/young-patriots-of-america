@@ -114,7 +114,7 @@ async function overviewCard(ctx) {
   for (const l of sentencesThatFit(g, s.summary, tw, 4)) { y += 35; g.fillText(l, pad, y); }
   // key dates panel, scaled to leave room for the state shape
   const rows = (s.timing || []).filter(t => t && t.label);
-  const panel = (S, maxRows, draw, y0) => {
+  const panel = (S, maxRows, draw, y0, noteMax = 2) => {
     const P = 24 * S, iw = tw - 2 * P, L = 15 * S, V = 34 * S, N = 20 * S, NL = 26 * S, F = 16 * S;
     let yy = y0 + P; const ops = [];
     ops.push(() => { g.font = SANS(800, 16 * S); spacing(Math.round(16 * S / 6) + 'px'); g.fillStyle = '#f07a80'; g.fillText('KEY DATES', pad + P, y0 + P + 16 * S); spacing('0px'); });
@@ -122,7 +122,7 @@ async function overviewCard(ctx) {
     let shown = 0;
     for (const r of rows.slice(0, maxRows)) {
       g.font = SANS(600, N); const nl = r.note ? wrapAll(g, r.note, iw) : [];
-      const note = nl.length > 2 ? nl.slice(0, 2).map((l, i) => i === 1 ? l.replace(/[\s,;:]*\S*$/, '') + '\u2026' : l) : nl;
+      const note = nl.length > noteMax ? nl.slice(0, noteMax).map((l, i) => i === noteMax - 1 ? l.replace(/[\s,;:]*\S*$/, '') + '\u2026' : l) : nl;
       const top = yy, lb = top + 18 * S + L, vb = lb + V * 1.1;
       ops.push(() => { g.font = SANS(800, L); spacing('2px'); g.fillStyle = '#a4b2c8'; g.fillText(r.label.toUpperCase(), pad + P, lb); spacing('0px');
         g.font = SERIF(V); g.fillStyle = '#ffffff'; g.fillText(r.value, pad + P, vb);
@@ -143,12 +143,15 @@ async function overviewCard(ctx) {
     return hh;
   };
   y += 34;
-  /* biggest type that fits; then fewer rows (the rest are in the guide); the state shape takes what is left, if anything */
-  let S = 1.15, rowsMax = Math.min(rows.length, 4), shapeMin = 150;
-  const fits = () => y + panel(S, rowsMax, false, y) + shapeMin <= limit;
-  while (!fits()) { if (S > .95) S -= .05; else if (rowsMax > 2) { rowsMax--; S = 1.15; } else if (shapeMin) { shapeMin = 0; S = 1.15; } else if (S > .8) S -= .05; else break; }
-  const ph = panel(S, rowsMax, true, y);
-  if (limit - (y + ph + 26) >= 90) drawShape(g, ctx, [pad + 40, y + ph + 26, W - pad - 40, limit - 4]);
+  /* the state shape is always drawn, in a box of at least 180px ending 18px above the footer rule: the key dates box
+     gives up room first (smaller type, fewer dates with a "N more dates in the full guide" line, notes cut to one line with "...") */
+  const artBottom = limit + 14 - 18 - 3, ART_MIN = 180, GAP = 26; /* 3px for the outline stroke */
+  const room = (S, n, nm) => artBottom - (y + panel(S, n, false, y, nm) + GAP);
+  const steps = [], top = Math.min(rows.length, 4);
+  for (const nm of [2, 1]) for (let n = top; n >= 1; n--) for (let sc = 1.15; sc >= 0.7 - 1e-9; sc -= 0.05) steps.push([Math.round(sc * 100) / 100, n, nm]);
+  const [S, rowsMax, noteMax] = steps.find(([sc, n, nm]) => room(sc, n, nm) >= ART_MIN) || steps.filter(([sc, n, nm]) => nm === 1 && n === 1).sort((p, q) => room(q[0], q[1], q[2]) - room(p[0], p[1], p[2]))[0];
+  const ph = panel(S, rowsMax, true, y, noteMax);
+  if (ctx.shape && artBottom - (y + ph + GAP) >= 60) drawShape(g, ctx, [pad + 40, y + ph + GAP, W - pad - 40, artBottom]); cv.__box = Math.round(artBottom - (y + ph + GAP));
   return cv;
 }
 /* Card 2 of 2: how to get in the room, from the state guide's own steps */
@@ -303,7 +306,7 @@ async function areaCard(ctx) {
   for (const l of wrapAll(g, areaExplain(ctx), tw).slice(0, 4)) { y += 38; g.fillText(l, pad, y); }
   y += 6;
   const rows = (s.timing || []).filter(t => t && t.label);
-  const panel = (S, maxRows, draw, y0) => {
+  const panel = (S, maxRows, draw, y0, noteMax = 2) => {
     const P = 24 * S, iw = tw - 2 * P, L = 15 * S, V = 34 * S, N = 20 * S, NL = 26 * S, F = 16 * S;
     let yy = y0 + P; const ops = [];
     ops.push(() => { g.font = SANS(800, 16 * S); spacing(Math.round(16 * S / 6) + 'px'); g.fillStyle = '#f07a80'; g.fillText('KEY DATES', pad + P, y0 + P + 16 * S); spacing('0px'); });
@@ -311,7 +314,7 @@ async function areaCard(ctx) {
     let shown = 0;
     for (const r of rows.slice(0, maxRows)) {
       g.font = SANS(600, N); const nl = r.note ? wrapAll(g, r.note, iw) : [];
-      const note = nl.length > 2 ? nl.slice(0, 2).map((l, i) => i === 1 ? l.replace(/[\s,;:]*\S*$/, '') + '\u2026' : l) : nl;
+      const note = nl.length > noteMax ? nl.slice(0, noteMax).map((l, i) => i === noteMax - 1 ? l.replace(/[\s,;:]*\S*$/, '') + '\u2026' : l) : nl;
       const top = yy, lb = top + 18 * S + L, vb = lb + V * 1.1;
       ops.push(() => { g.font = SANS(800, L); spacing('2px'); g.fillStyle = '#a4b2c8'; g.fillText(r.label.toUpperCase(), pad + P, lb); spacing('0px');
         g.font = SERIF(V); g.fillStyle = '#ffffff'; g.fillText(r.value, pad + P, vb);
@@ -333,13 +336,6 @@ async function areaCard(ctx) {
   };
   y += 30;
   const hasArt = !!ctx.countyFeature, hasPrec = !!(ctx.precincts?.length);
-  const cavLines = hasPrec ? 2 : 0;
-  const cavH = cavLines ? 50 : 0;
-  const artMin = hasArt ? 190 : 0;
-  let S = 1.15, rowsMax = Math.min(rows.length, 4), reserve = artMin;
-  const fits = () => y + panel(S, rowsMax, false, y) + reserve + cavH <= limit;
-  while (!fits()) { if (S > .95) S -= .05; else if (rowsMax > 2) { rowsMax--; S = 1.15; } else if (reserve) { reserve = 0; S = 1.15; } else if (S > .8) S -= .05; else break; }
-  const ph = panel(S, rowsMax, true, y);
   // the art stops a clear gap above the caveat (or the footer rule when there is no caveat)
   let cavTop = limit + 14 - 16;
   let cavLs = [];
@@ -349,8 +345,22 @@ async function areaCard(ctx) {
     cavTop = limit - 22 - (cavLs.length - 1) * 22 - 14; /* top of the first caveat line */
   }
   const artBottom = cavTop - 18;
+  /* the map art is always drawn: the key dates box gives up room first (smaller type, fewer dates with a
+     "N more dates in the full guide" line, notes cut to one line with "..."), down to a 180px art box */
+  const ART_MIN = 180, GAP = 24;
+  const room = (S, n, nm) => artBottom - (y + panel(S, n, false, y, nm) + GAP);
+  let S = 1.15, rowsMax = Math.min(rows.length, 4), noteMax = 2;
+  const steps = [];
+  for (const nm of [2, 1]) for (let n = rowsMax; n >= 1; n--) for (let sc = 1.15; sc >= 0.7 - 1e-9; sc -= 0.05) steps.push([Math.round(sc * 100) / 100, n, nm]);
+  if (hasArt) {
+    const ok = steps.find(([sc, n, nm]) => room(sc, n, nm) >= ART_MIN) || steps.filter(([sc, n, nm]) => nm === 1 && n === 1).sort((p, q) => room(q[0], q[1], q[2]) - room(p[0], p[1], p[2]))[0];
+    [S, rowsMax, noteMax] = ok;
+  } else {
+    while (y + panel(S, rowsMax, false, y) > limit) { if (S > .8) S -= .05; else if (rowsMax > 1) { rowsMax--; S = 1.15; } else break; }
+  }
+  const ph = panel(S, rowsMax, true, y, noteMax);
   let drew = false;
-  if (hasArt && artBottom - (y + ph + 24) >= 90) drew = countyArt(g, ctx, [pad + 40, y + ph + 24, W - pad - 40, artBottom]);
+  if (hasArt && artBottom - (y + ph + GAP) >= 60) drew = countyArt(g, ctx, [pad + 40, y + ph + GAP, W - pad - 40, artBottom]); cv.__box = Math.round(artBottom - (y + ph + GAP));
   if (hasPrec) {
     g.font = SANS(600, 17); g.fillStyle = '#8fa0b8';
     cavLs.forEach((l, i) => { g.textAlign = drew ? 'center' : 'left'; g.fillText(l, drew ? W / 2 : pad, limit - 22 + (i - (cavLs.length - 1)) * 22); });
