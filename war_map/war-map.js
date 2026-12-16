@@ -1,7 +1,7 @@
 /* Young Patriots of America: national War Map.
    Built on the North Carolina War Map (youngpatriotsnc.com/war_map/): same MapLibre basemap, panel, tabs, legend and search.
    Data: data/states.json (party rules per state, with sources), data/us-states.geojson (Census state outlines),
-   /data/chapters.json (chapter directory). A state missing from states.json is "not yet compiled"; Texas is a blank state. */
+   /data/chapters.json (chapter directory). A state missing from states.json is "not yet compiled". All 50 states are compiled. */
 (() => {
 'use strict';
 const STYLE = 'https://tiles.openfreemap.org/styles/dark';
@@ -13,7 +13,7 @@ const X_DM = CFG.xId ? 'https://x.com/messages/compose?recipient_id=' + CFG.xId 
 const C_MEETING = '#d9a826', C_BALLOT = '#b8423f', C_NONE = '#2e3a4d', C_LOCAL = '#7d6c2c';
 const METHOD = {meeting: 'Seats filled at a precinct meeting or caucus', ballot: 'Seats filled on the primary ballot'};
 const METHOD_SHORT = {meeting: 'Meeting', ballot: 'Ballot'};
-const LEVEL_LABEL = {'state': 'State chapter', 'state-region': 'Area chapter', 'city': 'City chapter', 'special': 'Special account', 'national': 'National'};
+const LEVEL_LABEL = {'state': 'State chapter', 'state-region': 'Area chapter', 'county': 'County chapter', 'city': 'City chapter', 'special': 'Special account', 'national': 'National'};
 const LEVEL_ORDER = {'state': 0, 'state-region': 1, 'city': 2, 'special': 3};
 
 const $ = id => document.getElementById(id);
@@ -35,13 +35,12 @@ const cite = c => c ? [' ', h('cite', {text: c})] : null;
 const mailto = (subject, body) => 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body).replace(/%0A/g, '%0D%0A');
 
 let map, popup, marker, hovered = null, selectedId = null;
-let states = [], byCode = new Map(), rules = {}, chapters = [];
+let states = [], byCode = new Map(), rules = {}, chapters = [], logos = new Set();
 const state = {layer: 'rules', code: null};
 
 /* ---------- data helpers ---------- */
 const info = code => rules[code] || null;
 const isCompiled = code => info(code)?.status === 'compiled';
-const isBlank = code => info(code)?.status === 'blank';
 const nameOf = code => byCode.get(code)?.properties.name || code;
 const chaptersIn = code => chapters.filter(c => c.state === code).sort((a, b) => (LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]) || a.name.localeCompare(b.name));
 function chapterStatus(code) { const l = chaptersIn(code); return l.some(c => c.level === 'state') ? 'has' : l.length ? 'local' : 'none'; }
@@ -55,7 +54,6 @@ function hoverText(code) {
   if (state.layer === 'chapters') { const l = chaptersIn(code), s = chapterStatus(code); return [n, s === 'none' ? 'No chapter yet' : (s === 'has' ? 'State chapter' : 'Local chapter only') + ' · ' + l.length + ' listed']; }
   const s = info(code);
   if (s?.status === 'compiled') return [n, METHOD[s.method]];
-  if (s?.status === 'blank') return [n, ''];
   return [n, 'Party rules: not yet compiled'];
 }
 
@@ -142,7 +140,7 @@ function renderHome() {
     const local = chapters.filter(c => c.level === 'city' || c.level === 'state-region').length;
     const codes = [...new Set(chapters.map(c => c.state).filter(Boolean))].sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
     setPanel(...head({eyebrow: 'Chapters', title: withState.length + ' state chapters, ' + local + ' city and area chapters',
-      lede: 'Gold states have a statewide Young Patriots chapter. Darker gold states have a city or area chapter only. Pick a state for its chapters and its party guide.'}),
+      lede: 'Gold states have a statewide Young Patriots chapter. Darker gold states have a city or area chapter only. Pick a state to see its official chapters and their X accounts.'}),
       h('div', {class: 'section'}, h('h3', {}, 'States with a chapter', h('small', {text: String(codes.length)})),
         rowList(codes.map(c => { const n = chaptersIn(c).length; return {title: nameOf(c), num: String(n), cls: 'm-meeting', sub: chapterStatus(c) === 'has' ? 'State chapter' + (n > 1 ? ' + ' + (n - 1) + ' more' : '') : 'Local chapter only', onclick: () => selectState(c)}; }))),
       h('p', {class: 'note'}, 'No chapter where you live? ', h('a', {href: '/start-a-chapter/', text: 'Start one'}), '.'));
@@ -156,6 +154,18 @@ function renderHome() {
       rowList(list.map(c => ({title: nameOf(c), num: METHOD_SHORT[info(c).method], cls: 'm-' + info(c).method, sub: info(c).base_unit, onclick: () => selectState(c)})))),
     h('p', {class: 'note', text: 'Gold: the first seat is filled at a precinct meeting or caucus. Red: it is filled on the primary ballot. Other states show “not yet compiled” until their party’s rules are checked; nothing is estimated.'}),
     h('p', {class: 'note'}, 'Want to run for party leadership? Select your state on the map or search your address, then tap ', h('strong', {text: 'Want help running?'}), '.'));
+}
+
+/* ---------- state logos ----------
+   war_map/logos/logos.json lists the lowercase postal codes that have a round logo (logos/<xx>.png, 256px, plus <xx>@2x.png, 512px).
+   Made with scripts/make-state-logo.py. A state not in the list shows no image. */
+function stateLogo(code) {
+  const xx = code.toLowerCase();
+  if (!logos.has(xx)) return null;
+  const img = h('img', {class: 'state-logo', src: 'logos/' + xx + '.png', srcset: 'logos/' + xx + '.png 1x, logos/' + xx + '@2x.png 2x',
+    alt: nameOf(code) + ' chapter logo', width: '64', height: '64', decoding: 'async'});
+  img.addEventListener('error', () => img.remove());
+  return img;
 }
 
 /* ---------- state content (shared by panel and modal) ---------- */
@@ -202,7 +212,7 @@ const dates = s => h('div', {class: 'section'}, h('h3', {text: 'Key dates'}),
 const deep = (s, code) => s.deep_link
   ? h('a', {class: 'deep', href: s.deep_link.url, target: '_blank', rel: 'noopener'}, h('b', {text: s.deep_link.label + ' ↗'}), h('span', {text: s.deep_link.note || ''}))
   : h('div', {class: 'deep soon'}, h('b', {text: 'Precinct-level map: coming soon'}), h('span', {text: 'Precinct maps need each state’s official precinct and voter files. ' + nameOf(code) + ' is on the list.'}));
-/* One disclaimer for every compiled state guide (shown from rulesLine, so never on Texas or not-compiled states). */
+/* One disclaimer for every compiled state guide (shown from rulesLine, so never on not-compiled states). */
 const disclaimer = s => h('p', {class: 'disclaimer'}, 'Based on the best available information. Check with your state or county GOP to confirm. If you’ve found updated information, please ',
   h('a', {href: mailto('War Map update: ' + s.name, 'State: ' + s.name + '\nWhat should be updated (with a link to the source if you have one):\n'), text: 'let us know'}), '.');
 const rulesLine = s => h('div', {class: 'rules-line'}, h('p', {text: s.rules_line}),
@@ -210,6 +220,49 @@ const rulesLine = s => h('div', {class: 'rules-line'}, h('p', {text: s.rules_lin
     s.party?.site ? h('li', {}, h('a', {href: s.party.site, target: '_blank', rel: 'noopener', text: s.party.name + ' (official site) ↗'})) : null),
   s.caveats?.length ? h('p', {class: 'caveats'}, h('b', {text: 'Notes on this entry: '}), s.caveats.join(' ')) : null,
   disclaimer(s));
+
+/* ---------- Chapters layer: chapter card (modal) and chapter panel ---------- */
+const onChapters = () => state.layer === 'chapters';
+function chapterCardBody(code) {
+  const list = chaptersIn(code), n = nameOf(code), st = chapterStatus(code);
+  if (list.length) {
+    const kids = [h('div', {class: 'section'}, h('h3', {}, 'Official chapters in ' + n, h('small', {text: String(list.length)})),
+      h('div', {class: 'chap-rows'}, h('ul', {class: 'rows'}, list.map(c => h('li', {}, h('strong', {text: c.name}),
+        h('small', {text: (LEVEL_LABEL[c.level] || c.level) + (c.area && c.level !== 'state' && c.area !== n ? ' · ' + c.area : '')}),
+        c.x ? h('span', {}, h('a', {href: 'https://x.com/' + c.x, target: '_blank', rel: 'noopener', text: '@' + c.x + ' ↗'})) : null)))))];
+    if (st === 'local') kids.push(h('div', {class: 'nochap'}, h('b', {text: 'No statewide chapter yet.'}), ' You could be the one to start it.'));
+    kids.push(h('div', {class: 'actions'},
+      h('a', {class: 'btn', href: '/join/?state=' + code, text: 'Join in ' + n}),
+      h('a', {class: 'btn ghost', href: '/start-a-chapter/?state=' + code, text: st === 'local' ? 'Start a state chapter' : 'Start a county or city chapter'})));
+    kids.push(h('p', {class: 'note chap-contact'}, 'Questions? Email ', h('a', {href: 'mailto:' + EMAIL, text: EMAIL}), ' or message ',
+      h('a', {href: 'https://x.com/' + XH, target: '_blank', rel: 'noopener', text: '@' + XH + ' on X'}), '.'));
+    return kids;
+  }
+  const body = 'Hello Young Patriots team,\n\nI\'m in ' + n + ' and I\'d like to start a Young Patriots chapter.\n\nName:\nX handle:\nCity / county:\n\nThank you!';
+  return [
+    h('div', {class: 'nochap chap-start'}, h('b', {text: 'No chapter here yet. Start one.'}), h('br'),
+      'There is no Young Patriots chapter listed for ' + n + ' yet. You can be the first to start one.'),
+    h('div', {class: 'actions'}, h('a', {class: 'btn', href: '/start-a-chapter/?state=' + code, text: 'Start a chapter in ' + n})),
+    h('p', {class: 'note chap-contact'}, 'Or reach the national team: email ',
+      h('a', {href: mailto('Starting a chapter in ' + n, body), text: EMAIL}), ' or message ',
+      h('a', {href: 'https://x.com/' + XH, target: '_blank', rel: 'noopener', text: '@' + XH + ' on X'}), '.')
+  ];
+}
+function chapterCardContent(code) {
+  const n = nameOf(code), list = chaptersIn(code), st = chapterStatus(code);
+  const x = h('button', {type: 'button', class: 'back', 'aria-label': 'Close', text: '×', onclick: closeGuide});
+  const top = h('div', {class: 'guide-head'}, stateLogo(code),
+    h('div', {class: 'guide-titles'}, h('p', {class: 'eyebrow', text: 'Young Patriots chapters'}), h('h2', {id: 'guide-title', text: n}),
+      list.length ? h('span', {class: 'guide-chip ok', text: st === 'has' ? 'State chapter' : 'Local chapter'}) : h('span', {class: 'guide-chip no', text: 'No chapter yet'})), x);
+  const foot = h('div', {class: 'guide-foot'}, h('button', {type: 'button', class: 'btn ghost', text: 'Close', onclick: closeGuide}));
+  return [top, h('div', {class: 'guide-body'}, chapterCardBody(code), foot)];
+}
+function renderChapterPanel(code) {
+  const n = nameOf(code);
+  setPanel(...head({eyebrow: 'Young Patriots chapters', title: n, back: () => goBack()}),
+    h('div', {class: 'actions open-guide'}, h('button', {type: 'button', class: 'btn', text: 'Open the chapter card', onclick: () => openGuide(code)})),
+    chapterCardBody(code));
+}
 
 /* ---------- share ---------- */
 const shareLink = code => location.origin + location.pathname + '?state=' + code;
@@ -247,8 +300,8 @@ function selectState(code, {fly = true, open = true} = {}) {
   if (open) openGuide(code);
 }
 function renderState(code) {
+  if (onChapters()) { renderChapterPanel(code); return; }
   const s = info(code), n = nameOf(code), back = () => goBack();
-  if (isBlank(code)) { setPanel(...head({eyebrow: 'Young Patriots', title: n, back}), chaptersBlock(code)); return; }
   const kids = [...head({eyebrow: 'State party guide', title: n, back,
     lede: s ? s.party.name + ' · ' + (s.method === 'ballot' ? 'First seat filled on the primary ballot' : 'First seat filled at a precinct meeting or caucus') : 'Party rules not yet compiled'}), shareControl(code)];
   if (s) {
@@ -265,12 +318,12 @@ function renderState(code) {
 function goBack() { state.code = null; markState(null); clearMarker(); syncUrl(); renderHome(); }
 
 function guideContent(code) {
+  if (onChapters()) return chapterCardContent(code);
   const s = info(code), n = nameOf(code);
   const x = h('button', {type: 'button', class: 'back', 'aria-label': 'Close', text: '×', onclick: closeGuide});
-  const top = h('div', {class: 'guide-head'}, h('div', {}, h('p', {class: 'eyebrow', text: isBlank(code) ? 'Young Patriots' : 'State party guide'}), h('h2', {id: 'guide-title', text: n}),
+  const top = h('div', {class: 'guide-head'}, stateLogo(code), h('div', {class: 'guide-titles'}, h('p', {class: 'eyebrow', text: 'State party guide'}), h('h2', {id: 'guide-title', text: n}),
     s?.status === 'compiled' ? h('span', {class: 'guide-chip ok', text: 'Compiled from official sources'}) : !s ? h('span', {class: 'guide-chip no', text: 'Not yet compiled'}) : null), x);
   const foot = h('div', {class: 'guide-foot'}, h('button', {type: 'button', class: 'btn ghost', text: 'Close', onclick: closeGuide}));
-  if (isBlank(code)) return [top, h('div', {class: 'guide-body'}, chaptersBlock(code), foot)];
   if (!s) return [top, h('div', {class: 'guide-body'}, notYet(code), helpBox(code), chaptersBlock(code), foot)];
   return [top, h('div', {class: 'guide-body'},
     h('p', {class: 'lede', style: 'font-size:.92rem;color:#d6deea', text: s.summary}),
@@ -296,7 +349,7 @@ function syncUrl() {
 function setTabs() { document.querySelectorAll('[data-layer]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layer === state.layer))); }
 function setLayer(l) {
   state.layer = l; setTabs(); paintStates(); legend(); syncUrl();
-  if (state.code) renderState(state.code); else renderHome();
+  if (state.code) { renderState(state.code); if ($('guide').open) openGuide(state.code); } else renderHome();
 }
 
 /* ---------- Search (same flow as NC: local names, Esri suggest at 4+ characters, Esri lookup) ---------- */
@@ -427,8 +480,8 @@ function wireSearch() {
 
 /* ---------- start ---------- */
 async function start() {
-  const [geo, st, ch] = await Promise.all([json('data/us-states.geojson'), json('data/states.json'), json('/data/chapters.json')]);
-  states = geo.features; rules = st.states || {}; chapters = ch.chapters || [];
+  const [geo, st, ch, lg] = await Promise.all([json('data/us-states.geojson'), json('data/states.json'), json('/data/chapters.json'), json('logos/logos.json').catch(() => ({logos: []}))]);
+  states = geo.features; rules = st.states || {}; chapters = ch.chapters || []; logos = new Set((lg.logos || []).map(c => String(c).toLowerCase()));
   for (const f of states) byCode.set(f.properties.code, f);
   const q = new URLSearchParams(location.search);
   if (q.get('layer') === 'chapters') state.layer = 'chapters';

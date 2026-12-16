@@ -12,7 +12,7 @@ Deep link: `/war_map/?state=OK` opens Oklahoma's guide.
 - An unknown date is `"TBD"`, never a guess. You can put the rule's window in `note` (for example, "In April or May").
 - Use aggregate facts only. No names, emails, phones or addresses of party officials.
 - A state that is missing from `states.json` shows "Rules for this state haven't been compiled yet. Check with your state GOP."
-- Texas is `"status": "blank"`. It has no chapter and no party content. Its popup shows only the "no chapter yet" text, the same as the chapter map.
+- `"status": "blank"` is no longer used by any state (Texas was blank until Dec 15, 2026).
 
 ## Schema (`data/states.json`)
 
@@ -53,10 +53,16 @@ The page mirrors the NC War Map (youngpatriotsnc.com/war_map/): full-bleed MapLi
 
 ## Compiled states (schema v2, Dec 15, 2026)
 
-49 states are compiled: every state except Texas (AK, AL, AR, AZ, CA, CO, CT, DE, FL, GA, HI, IA, ID, IL, IN, KS, KY, LA, MA, MD, ME, MI, MN, MO, MS, MT, NC, ND, NE, NH, NJ, NM, NV, NY, OH, OK, OR, PA, RI, SC, SD, TN, UT, VA, VT, WA, WI, WV and WY). Texas stays blank.
+50 of 50 states are compiled (AK, AL, AR, AZ, CA, CO, CT, DE, FL, GA, HI, IA, ID, IL, IN, KS, KY, LA, MA, MD, ME, MI, MN, MO, MS, MT, NC, ND, NE, NH, NJ, NM, NV, NY, OH, OK, OR, PA, RI, SC, SD, TN, TX, UT, VA, VT, WA, WI, WV and WY). Texas was added on Dec 15, 2026 from the Republican Party of Texas General Rules (as amended June 12, 2026, texasgop.org) and Texas Election Code chs. 41, 171 and 172; it is red (precinct chairs are elected on the primary ballot).
 - `caveats` (new in v2) records every uncertainty for a state. It shows in the state guide under the sources as "Notes on this entry".
 - States still built from state law alone (MN, MO, CA, MA, NY, ME, WV, MD, RI) say so in `rules_line`. MO, CA, MA, NY, ME, WV, MD and RI also carry one shared caveat (`STATUTE_CAVEAT` in `/workspace/ypa-warmap-research/apply_entries5.py`) saying party rules and county bylaws may add requirements.
 - ID, IL, OH, LA, MI, FL and PA were rebuilt on Dec 15, 2026 from the state party's own rules plus state law. Their caveats note third-party hosting or old amendment dates where that applies.
 - The research copies (PDFs, statute pages and text extracts) are in /workspace/ypa-warmap-research/ on the build box.
 - DE, MS, NJ, OR, WA and WY were compiled or rebuilt later on Dec 15, 2026 from party rules plus state law (DE 2015 rules via Wayback, MS 2012 bylaws on a third-party blog, NJ 1994-revision constitution on Scribd, OR Feb 2025 bylaws on a county site, WA Aug 2026 bylaws on wagop.org, WY Apr 2026 bylaws on a county site).
-- Every compiled guide ends with one shared disclaimer (`disclaimer()` in `war-map.js`): "Based on the best available information. Check with your state or county GOP to confirm. If you've found updated information, please let us know." "let us know" is a mailto to info@youngpatriotsamerica.com with the subject "War Map update: <State>". It isn't shown for Texas or states that aren't compiled.
+- Every compiled guide ends with one shared disclaimer (`disclaimer()` in `war-map.js`): "Based on the best available information. Check with your state or county GOP to confirm. If you've found updated information, please let us know." "let us know" is a mailto to info@youngpatriotsamerica.com with the subject "War Map update: <State>". It isn't shown for states that aren't compiled.
+
+## Chapters tab and state logos (Dec 15, 2026, preview)
+
+- On the **Chapters** tab, clicking a state (or `?state=XX&layer=chapters`) opens a **chapter card** instead of the party-rules guide: the state's official chapters from `/data/chapters.json` with their X handles, or "No chapter here yet. Start one." with `/start-a-chapter/?state=XX`, `info@youngpatriotsamerica.com` and `@YPsOfAmerica`. The side panel behind it shows the same chapter content. The Party rules tab is unchanged. Since Dec 15, 2026, Texas is no longer blank: on the Chapters tab it shows the "No chapter here yet. Start one." card like any other state without a chapter, and on the Party rules tab it has its own guide.
+- **State logos**: round seals with a transparent outside, shown at 64px (56px on phones) in the header of the chapter card and the party-rules guide. `logos/logos.json` lists the lowercase codes that have one; other states show no image.
+- Add a logo: put the source at `/workspace/ypa-logos-src/<xx>-source.jpg`, then from the repo root run `python3 scripts/make-state-logo.py /workspace/ypa-logos-src/<xx>-source.jpg <xx>`. It writes `war_map/logos/<xx>.png` (256px) and `<xx>@2x.png` (512px) and adds `<xx>` to `logos/logos.json`. Check the crop before publishing.

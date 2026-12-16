@@ -530,9 +530,157 @@
       ]
     },
     "TX": {
-      "status": "blank",
+      "status": "compiled",
       "name": "Texas",
-      "_note": "Texas stays a blank state on the national site: no chapter and no party-rules content. The popup shows only the same 'no chapter' text the chapter map shows."
+      "party": {
+        "name": "Republican Party of Texas",
+        "site": "https://texasgop.org/"
+      },
+      "method": "ballot",
+      "base_unit": "Precinct chairs, one per county election precinct, elected on the Republican primary ballot",
+      "summary": "In Texas, Republican precinct chairs and county chairs are elected on the party's primary ballot every even-numbered year, for two-year terms. The county chair and the precinct chairs make up the County Executive Committee, which runs the county party and fills vacant chair seats by appointment. Precinct conventions on primary day choose delegates to the county or senatorial district convention, which sends delegates to the biennial State Convention. At the State Convention, each state senatorial district's delegates caucus and recommend that district's two members of the State Republican Executive Committee (SREC).",
+      "levels": [
+        {
+          "level": "Precinct",
+          "body": "Precinct chair",
+          "detail": "One from each county election precinct, elected at the general primary by majority vote of the precinct's voters who vote on that office. If only one candidate files and write-ins aren't allowed, no election is held and that candidate is declared elected at the canvass. A precinct chair must live in the precinct. Two-year term beginning the 20th day after the runoff primary.",
+          "cite": "Tex. Elec. Code §§171.022(a)(2), (c), 171.0221, 171.023"
+        },
+        {
+          "level": "County",
+          "body": "County chair and County Executive Committee",
+          "detail": "The county chair is elected at the general primary by countywide majority vote. The County Executive Committee is the county chair plus the precinct chairs. It holds an organizational meeting within 45 days after the new term begins, swears in the elected precinct chairs and adopts its bylaws or rules for the two-year term.",
+          "cite": "Tex. Elec. Code §171.022(a); RPT Rules 8(e), 8(p)"
+        },
+        {
+          "level": "Precinct",
+          "body": "Precinct conventions",
+          "detail": "Held on or after the first Tuesday in March of each even-numbered year (primary day), at the date, time and place set by the County Executive Committee. Participants must be registered voters of the precinct who are affiliated with the party. They elect delegates to the county or senatorial district convention.",
+          "cite": "RPT Rules 19, 20"
+        },
+        {
+          "level": "County / senatorial district",
+          "body": "County and senatorial district conventions",
+          "detail": "Held on the fourth Saturday in March (or the next Saturday that doesn't fall during Passover or the day after Good Friday). In a county split between senatorial districts, a senatorial district convention is held in each part instead of one county convention. These conventions elect delegates to the State Convention.",
+          "cite": "RPT Rules 27A, 28"
+        },
+        {
+          "level": "State",
+          "body": "State Republican Executive Committee (SREC)",
+          "detail": "Two members, a committeeman and a committeewoman, from each state senatorial district, plus the state chair and vice chair. Elected at the biennial State Convention. Each district's members must be the ones recommended by that district's convention delegates, who caucus by senatorial district at the convention. Members must live in their district. The SREC fills its own vacancies by appointment.",
+          "cite": "Tex. Elec. Code §§171.002, 171.003; RPT Rule 42"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Live in the precinct and be eligible.",
+          "body": "To run for or serve as precinct chair, you must live in that election precinct and meet the other eligibility rules.",
+          "cite": "Tex. Elec. Code §171.023(a)"
+        },
+        {
+          "title": "File an application for a place on the ballot.",
+          "body": "File with the county chair or the secretary of the County Executive Committee. The party can't charge a filing fee for county chair or precinct chair. A precinct chair application must include an email address, a phone number, or both; that contact information is confidential.",
+          "cite": "Tex. Elec. Code §§172.021(b), (h), 172.022(a)(2)"
+        },
+        {
+          "title": "File within the window.",
+          "body": "The filing deadline is 6 p.m. on the second Monday in December of the odd-numbered year before the primary. Precinct chair applications can be filed starting the 90th day before that deadline; county chair applications starting the 30th day before it.",
+          "cite": "Tex. Elec. Code §172.023"
+        },
+        {
+          "title": "Win at the March primary.",
+          "body": "Precinct chairs are elected by majority vote. If nobody wins a majority, the top candidates go to a runoff in May. If only one candidate files and write-ins aren't allowed, no election is held and that candidate is declared elected.",
+          "cite": "Tex. Elec. Code §§171.022(a)(2), (b), 171.0221"
+        },
+        {
+          "title": "Or ask about an open seat.",
+          "body": "The County Executive Committee fills vacancies on the committee, including precinct chair seats, by appointment. It can't fill a vacancy before the term in which it occurs begins.",
+          "cite": "Tex. Elec. Code §171.024(a), (d)"
+        },
+        {
+          "title": "Take part in the conventions.",
+          "body": "Go to your precinct convention on primary day to help elect delegates, then follow the county or senatorial district convention and the State Convention, where the SREC is elected.",
+          "cite": "RPT Rules 19, 20, 27A, 42"
+        }
+      ],
+      "timing": [
+        {
+          "label": "Filing for precinct chair (2028 primary)",
+          "value": "TBD",
+          "note": "Opens the 90th day before the regular filing deadline and closes at 6 p.m. on the second Monday in December of the odd-numbered year before the primary (December 2027 for the 2028 primary).",
+          "cite": "Tex. Elec. Code §172.023"
+        },
+        {
+          "label": "Filing for county chair (2028 primary)",
+          "value": "TBD",
+          "note": "Opens the 30th day before the regular filing deadline and closes at the same deadline, 6 p.m. on the second Monday in December of the odd-numbered year.",
+          "cite": "Tex. Elec. Code §172.023"
+        },
+        {
+          "label": "Next chair elections (primary)",
+          "value": "TBD",
+          "note": "The general primary, the first Tuesday in March of each even-numbered year (next: 2028). Precinct conventions are held the same day.",
+          "cite": "Tex. Elec. Code §41.007(a); RPT Rule 19"
+        },
+        {
+          "label": "Runoff primary",
+          "value": "TBD",
+          "note": "The fourth Tuesday in May after the general primary, if a chair race has no majority winner.",
+          "cite": "Tex. Elec. Code §§41.007(b), 171.022(b)"
+        },
+        {
+          "label": "Term begins",
+          "value": "TBD",
+          "note": "The 20th day after runoff primary election day. Two-year term.",
+          "cite": "Tex. Elec. Code §171.022(c); RPT Rule 8(e)"
+        },
+        {
+          "label": "County and senatorial district conventions",
+          "value": "TBD",
+          "note": "The fourth Saturday in March of even-numbered years, unless that falls during Passover or the day after Good Friday.",
+          "cite": "RPT Rule 27A"
+        },
+        {
+          "label": "State Convention (SREC election)",
+          "value": "TBD",
+          "note": "Held every two years, in even-numbered years (next: 2028). The date is set by the party.",
+          "cite": "Tex. Elec. Code §171.002(c); RPT Rule 42"
+        }
+      ],
+      "between_elections": {
+        "title": "Open precinct chair seat?",
+        "body": "The County Executive Committee fills vacancies on the committee by appointment, and the state committee may adopt procedures for filling them. The county chair then reports the new member for posting on the Secretary of State's website.",
+        "cite": "Tex. Elec. Code §171.024"
+      },
+      "rules_line": "Rules: Texas Election Code §§41.007, 171.002–171.003, 171.022–171.024, 172.021–172.023; Rules of the Republican Party of Texas (as amended at the State Convention June 12, 2026), Rules 8, 19, 20, 27A, 28 and 42. Where they conflict, state law controls. County executive committee bylaws can add details; confirm with your county party.",
+      "caveats": [
+        "The RPT General Rules were last amended at the State Convention on June 12, 2026. The SREC can make temporary emergency rule changes between conventions (Rule 1(c)).",
+        "Some counties may elect chairs by plurality if the SREC adopts such a rule (§171.022(d)). In counties with at least eight incumbent precinct chairs, county chair candidates need a petition signed by incumbent precinct chairs unless a county under 300,000 people opts out (RPT Rule 8A). County executive committee bylaws weren't reviewed.",
+        "The rules list the 2026 State Convention as June 12, 2026 in Houston, so the next biennial State Convention falls in 2028. No 2027 or 2028 dates are stated here because no official source reviewed gives them."
+      ],
+      "sources": [
+        {
+          "title": "Rules of the Republican Party of Texas, as amended June 12, 2026 (texasgop.org official documents)",
+          "url": "https://texasgop.org/manus-storage/legacy/wordpress/wp-content/uploads/2026/07/RPT-General-Rules-As-Amended-2026-06-12.pdf",
+          "retrieved": "2026-12-15"
+        },
+        {
+          "title": "Texas Election Code Chapter 171, Organization of parties nominating by primary",
+          "url": "https://statutes.capitol.texas.gov/Docs/EL/htm/EL.171.htm",
+          "retrieved": "2026-12-15"
+        },
+        {
+          "title": "Texas Election Code Chapter 172, Primary elections",
+          "url": "https://statutes.capitol.texas.gov/Docs/EL/htm/EL.172.htm",
+          "retrieved": "2026-12-15"
+        },
+        {
+          "title": "Texas Election Code Chapter 41, Election dates and hours (§41.007 primary dates)",
+          "url": "https://statutes.capitol.texas.gov/Docs/EL/htm/EL.41.htm",
+          "retrieved": "2026-12-15"
+        }
+      ],
+      "deep_link": null
     },
     "OH": {
       "status": "compiled",

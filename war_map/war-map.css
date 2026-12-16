@@ -379,3 +379,12 @@ cite { font-style: normal; font-size: .72rem; font-weight: 700; color: #8fa0b8; 
 
 .rules-line .disclaimer { margin: 8px 0 0; font-size: .78rem; line-height: 1.45; color: var(--muted, #9aa6b8); }
 .rules-line .disclaimer a { color: #a9d2ff; }
+
+/* State logos (round, transparent outside the seal) in the guide and chapter card headers */
+.guide-head .guide-titles { flex: 1 1 auto; min-width: 0; }
+.guide-head .state-logo { flex: 0 0 auto; width: 64px; height: 64px; border-radius: 50%; object-fit: cover; display: block; margin-top: 2px; }
+.guide-head { align-items: flex-start; }
+@media (max-width: 480px) { .guide-head .state-logo { width: 56px; height: 56px; } }
+.chap-contact { margin-top: 12px; }
+.chap-contact a { color: #a9d2ff; }
+.chap-start { margin-top: 4px; }
