@@ -131,7 +131,7 @@ function rowList(items) {
 function legend() {
   const el = $('legend'), item = (c, t) => h('span', {class: 'sw'}, h('i', {style: 'background:' + c}), t);
   if (state.layer === 'chapters') el.replaceChildren(h('b', {text: 'Chapters'}), item(C_MEETING, 'State chapter'), item(C_LOCAL, 'Local chapter only'), item(C_NONE, 'No chapter yet'), h('span', {class: 'hint', text: 'Source: Young Patriots chapter directory'}));
-  else el.replaceChildren(h('b', {text: 'Party rules'}), item(C_MEETING, 'Meeting or caucus'), item(C_BALLOT, 'Primary ballot'), item(C_NONE, 'Not compiled'), h('span', {class: 'hint', text: 'Source: state party rules and state law · How the first party seat is filled'}));
+  else el.replaceChildren(h('b', {text: 'GOP Party'}), item(C_MEETING, 'Meeting or caucus'), item(C_BALLOT, 'Primary ballot'), item(C_NONE, 'Not compiled'), h('span', {class: 'hint', text: 'Source: state party rules and state law · How the first party seat is filled'}));
 }
 function renderHome() {
   status('');
@@ -147,7 +147,7 @@ function renderHome() {
     return;
   }
   const list = compiledCodes();
-  setPanel(...head({eyebrow: 'Party rules', title: 'How to get in the room, state by state',
+  setPanel(...head({eyebrow: 'GOP Party', title: 'How to get in the room, state by state',
     lede: 'Every state party runs on its own rules. Pick a state to see how its Republican Party is organized, where the first seat is, and how to get in the room, straight from that party’s own rules or state law.'}),
     h('div', {class: 'count'}, h('strong', {text: String(list.length)}), h('span', {text: 'of 50 states compiled so far'})),
     h('div', {class: 'section'}, h('h3', {}, 'Compiled states', h('small', {text: String(list.length)})),
@@ -321,7 +321,7 @@ function guideContent(code) {
   if (onChapters()) return chapterCardContent(code);
   const s = info(code), n = nameOf(code);
   const x = h('button', {type: 'button', class: 'back', 'aria-label': 'Close', text: '×', onclick: closeGuide});
-  const top = h('div', {class: 'guide-head'}, stateLogo(code), h('div', {class: 'guide-titles'}, h('p', {class: 'eyebrow', text: 'State party guide'}), h('h2', {id: 'guide-title', text: n}),
+  const top = h('div', {class: 'guide-head'}, h('div', {class: 'guide-titles'}, h('p', {class: 'eyebrow', text: 'State party guide'}), h('h2', {id: 'guide-title', text: n}),
     s?.status === 'compiled' ? h('span', {class: 'guide-chip ok', text: 'Compiled from official sources'}) : !s ? h('span', {class: 'guide-chip no', text: 'Not yet compiled'}) : null), x);
   const foot = h('div', {class: 'guide-foot'}, h('button', {type: 'button', class: 'btn ghost', text: 'Close', onclick: closeGuide}));
   if (!s) return [top, h('div', {class: 'guide-body'}, notYet(code), helpBox(code), chaptersBlock(code), foot)];

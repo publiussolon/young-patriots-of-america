@@ -44,7 +44,7 @@ Deep link: `/war_map/?state=OK` opens Oklahoma's guide.
 
 ## Map build (NC-style, MapLibre)
 
-The page mirrors the NC War Map (youngpatriotsnc.com/war_map/): full-bleed MapLibre GL 4.7.1 map on the OpenFreeMap dark style, topbar only, floating left panel on desktop (map, legend, then panel on mobile), "Party rules" / "Chapters" layer tabs, Esri ArcGIS search (suggest at 4+ characters; any result resolves to its state), and a state guide modal that opens on click and leaves the state panel open when closed.
+The page mirrors the NC War Map (youngpatriotsnc.com/war_map/): full-bleed MapLibre GL 4.7.1 map on the OpenFreeMap dark style, topbar only, floating left panel on desktop (map, legend, then panel on mobile), "GOP Party" / "Chapters" layer tabs, Esri ArcGIS search (suggest at 4+ characters; any result resolves to its state), and a state guide modal that opens on click and leaves the state panel open when closed.
 
 - `index.html`, `war-map.css` (NC stylesheet plus a "National War Map" section), `war-map.js`.
 - `data/us-states.geojson`: 50 states + DC from the Census cartographic boundary file `cb_2024_us_state_20m`, simplified. Properties: `code`, `name`, `label` [lng,lat], `bbox` (Alaska's bbox is overridden so it fits across the antimeridian).
@@ -63,6 +63,6 @@ The page mirrors the NC War Map (youngpatriotsnc.com/war_map/): full-bleed MapLi
 
 ## Chapters tab and state logos (Dec 15, 2026, preview)
 
-- On the **Chapters** tab, clicking a state (or `?state=XX&layer=chapters`) opens a **chapter card** instead of the party-rules guide: the state's official chapters from `/data/chapters.json` with their X handles, or "No chapter here yet. Start one." with `/start-a-chapter/?state=XX`, `info@youngpatriotsamerica.com` and `@YPsOfAmerica`. The side panel behind it shows the same chapter content. The Party rules tab is unchanged. Since Dec 15, 2026, Texas is no longer blank: on the Chapters tab it shows the "No chapter here yet. Start one." card like any other state without a chapter, and on the Party rules tab it has its own guide.
-- **State logos**: round seals with a transparent outside, shown at 64px (56px on phones) in the header of the chapter card and the party-rules guide. `logos/logos.json` lists the lowercase codes that have one; other states show no image.
+- On the **Chapters** tab, clicking a state (or `?state=XX&layer=chapters`) opens a **chapter card** instead of the party-rules guide: the state's official chapters from `/data/chapters.json` with their X handles, or "No chapter here yet. Start one." with `/start-a-chapter/?state=XX`, `info@youngpatriotsamerica.com` and `@YPsOfAmerica`. The side panel behind it shows the same chapter content. The GOP Party tab is unchanged. Since Dec 15, 2026, Texas is no longer blank: on the Chapters tab it shows the "No chapter here yet. Start one." card like any other state without a chapter, and on the GOP Party tab it has its own guide.
+- **State logos**: round seals with a transparent outside, shown at 64px (56px on phones) in the header of the chapter card only (since Dec 15, 2026 they are no longer shown in the state party guide header). `logos/logos.json` lists the lowercase codes that have one; other states show no image.
 - Add a logo: put the source at `/workspace/ypa-logos-src/<xx>-source.jpg`, then from the repo root run `python3 scripts/make-state-logo.py /workspace/ypa-logos-src/<xx>-source.jpg <xx>`. It writes `war_map/logos/<xx>.png` (256px) and `<xx>@2x.png` (512px) and adds `<xx>` to `logos/logos.json`. Check the crop before publishing.

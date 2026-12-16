@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400..800&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="/war_map/war-map.css?v=20261215-wm8">
+  <link rel="stylesheet" href="/war_map/war-map.css?v=20261215-wm9">
   <script src="/assets/site-config.js"></script>
 </head>
 <body>
@@ -32,7 +32,7 @@
 <main class="stage">
   <div id="map" role="region" aria-label="United States map"></div>
   <nav class="tabs" aria-label="Map layer">
-    <button type="button" data-layer="rules" aria-pressed="true">Party rules</button>
+    <button type="button" data-layer="rules" aria-pressed="true">GOP Party</button>
     <button type="button" data-layer="chapters" aria-pressed="false">Chapters</button>
   </nav>
   <aside class="panel" aria-label="Map details">
@@ -49,7 +49,7 @@
       <p id="search-note">Addresses, ZIP codes and cities you type are sent to Esri's geocoder (including partial text, for suggestions), limited to the United States, only to find your state. State names are searched on this page.</p>
       <details>
         <summary>Sources and map coverage</summary>
-        <p><b>Party rules.</b> Each compiled state is built only from that state Republican Party's own rules or plan of organization, or from state election law. Every rule in a state's guide shows its citation, and the guide lists its sources with the date they were read. Dates the party hasn't published show as TBD. States marked "not yet compiled" haven't been checked yet. The data is public at <a href="data/states.json">data/states.json</a>.</p>
+        <p><b>GOP Party.</b> Each compiled state is built only from that state Republican Party's own rules or plan of organization, or from state election law. Every rule in a state's guide shows its citation, and the guide lists its sources with the date they were read. Dates the party hasn't published show as TBD. States marked "not yet compiled" haven't been checked yet. The data is public at <a href="data/states.json">data/states.json</a>.</p>
         <p><b>Chapters.</b> The official Young Patriots chapter directory (<a href="/data/chapters.json">/data/chapters.json</a>), the same list as <a href="/chapters/">Find a Chapter</a>.</p>
         <p><b>State outlines.</b> U.S. Census Bureau 2024 cartographic boundary file (cb_2024_us_state_20m, public domain), simplified for display.</p>
         <p><b>Precinct maps.</b> Precinct-level maps need each state's official precinct boundaries and voter files, so they are added one state at a time. North Carolina's runs at <a href="https://www.youngpatriotsnc.com/war_map/" target="_blank" rel="noopener">youngpatriotsnc.com/war_map/</a>.</p>
@@ -60,6 +60,6 @@
 </main>
 <dialog id="guide" class="guide" aria-labelledby="guide-title"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="/war_map/war-map.js?v=20261215-wm8"></script>
+<script src="/war_map/war-map.js?v=20261215-wm9"></script>
 </body>
 </html>
