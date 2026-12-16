@@ -94,4 +94,4 @@ scripts/build-map.mjs  how us-map.js was generated (needs d3-geo, topojson-clien
 
 ## Later adds
 
-The War Map is a placeholder teaser on the home page. North Carolina's version lives at <https://youngpatriotsnc.com/war_map/>.
+The national War Map lives at `/war_map/` (see `war_map/README.md` for the per-state data schema). North Carolina's precinct-level version lives at <https://youngpatriotsnc.com/war_map/>.

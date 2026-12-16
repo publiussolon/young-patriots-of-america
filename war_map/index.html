@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>War Map | Young Patriots of America</title>
+  <meta name="description" content="How each state's Republican Party is organized, where the first seat is, and how to get in the room, from each party's own rules and state law.">
+  <link rel="canonical" href="https://youngpatriotsofamerica.org/war_map/">
+  <meta name="theme-color" content="#0b1628">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Young Patriots of America">
+  <meta property="og:title" content="War Map | Young Patriots of America">
+  <meta property="og:description" content="How each state's Republican Party is organized and how to get in the room.">
+  <meta property="og:url" content="https://youngpatriotsofamerica.org/war_map/">
+  <meta property="og:image" content="https://youngpatriotsofamerica.org/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400..800&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="/war_map/war-map.css?v=20261215-wm7">
+  <script src="/assets/site-config.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><img src="/assets/yp-badge.svg" alt="Young Patriots of America badge"><span>YOUNG PATRIOTS<br>OF AMERICA</span></a>
+  <h1>War Map</h1>
+</header>
+<main class="stage">
+  <div id="map" role="region" aria-label="United States map"></div>
+  <nav class="tabs" aria-label="Map layer">
+    <button type="button" data-layer="rules" aria-pressed="true">Party rules</button>
+    <button type="button" data-layer="chapters" aria-pressed="false">Chapters</button>
+  </nav>
+  <aside class="panel" aria-label="Map details">
+    <form class="search" id="search" role="search" autocomplete="off">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+      <label class="visually-hidden" for="search-input">Search an address, ZIP, city, or state</label>
+      <input id="search-input" type="search" placeholder="Your address, ZIP, city, or state" role="combobox" aria-expanded="false" aria-controls="suggestions" aria-autocomplete="list" aria-describedby="search-note">
+      <button type="submit">Find</button>
+      <ul id="suggestions" role="listbox" hidden></ul>
+    </form>
+    <p id="search-status" class="search-status" role="status"></p>
+    <div id="panel" class="panel-body" aria-live="polite"><p class="lede">Loading the map…</p></div>
+    <footer class="sources">
+      <p id="search-note">Addresses, ZIP codes and cities you type are sent to Esri's geocoder (including partial text, for suggestions), limited to the United States, only to find your state. State names are searched on this page.</p>
+      <details>
+        <summary>Sources and map coverage</summary>
+        <p><b>Party rules.</b> Each compiled state is built only from that state Republican Party's own rules or plan of organization, or from state election law. Every rule in a state's guide shows its citation, and the guide lists its sources with the date they were read. Dates the party hasn't published show as TBD. States marked "not yet compiled" haven't been checked yet. The data is public at <a href="data/states.json">data/states.json</a>.</p>
+        <p><b>Chapters.</b> The official Young Patriots chapter directory (<a href="/data/chapters.json">/data/chapters.json</a>), the same list as <a href="/chapters/">Find a Chapter</a>.</p>
+        <p><b>State outlines.</b> U.S. Census Bureau 2024 cartographic boundary file (cb_2024_us_state_20m, public domain), simplified for display.</p>
+        <p><b>Precinct maps.</b> Precinct-level maps need each state's official precinct boundaries and voter files, so they are added one state at a time. North Carolina's runs at <a href="https://www.youngpatriotsnc.com/war_map/" target="_blank" rel="noopener">youngpatriotsnc.com/war_map/</a>.</p>
+      </details>
+    </footer>
+  </aside>
+  <div id="legend" class="legend" aria-live="polite"></div>
+</main>
+<dialog id="guide" class="guide" aria-labelledby="guide-title"></dialog>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="/war_map/war-map.js?v=20261215-wm7"></script>
+</body>
+</html>

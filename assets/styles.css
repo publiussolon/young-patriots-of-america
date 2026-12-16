@@ -39,6 +39,13 @@ button{cursor:pointer}
 .nav-toggle[aria-expanded="true"] .nav-toggle-icon{background:transparent}
 .nav-toggle[aria-expanded="true"] .nav-toggle-icon::before{top:0;transform:rotate(45deg)}
 .nav-toggle[aria-expanded="true"] .nav-toggle-icon::after{top:0;transform:rotate(-45deg)}
+/* Six nav items: tighten them between the hamburger breakpoint and wide screens so labels stay on one line. */
+@media (min-width:861px) and (max-width:1060px){
+  .top .wrap{gap:12px}
+  .site-nav{gap:0}
+  .site-nav a{white-space:nowrap;padding:.55rem .5rem;font-size:.88rem}
+  .site-nav a.nav-cta{margin-left:4px;padding:.55rem .75rem}
+}
 @media (max-width:860px){
   .nav-toggle{display:block}
   .site-nav{display:none;position:absolute;left:0;right:0;top:100%;background:var(--navy);border-top:1px solid #29465f;border-bottom:4px solid var(--bronze);flex-direction:column;align-items:stretch;padding:8px 20px 16px;gap:0}
