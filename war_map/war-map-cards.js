@@ -225,6 +225,7 @@ async function stepsCard(ctx) {
 const PRECINCT_CAVEAT = 'Precinct lines: U.S. Census Bureau 2020 voting districts; they may not match current precincts. Check with your county election office.';
 const countyTitle = n => (n || '').replace(/ city$/, ' City');
 function areaExplain(ctx) {
+  if (ctx.code === 'NC') return 'In North Carolina, precinct officer seats are the entry point for leadership in the Republican Party. They are filled at the precinct meeting, where the Precinct Committee (Chair, Vice Chair, and Secretary) is elected on a two-year cycle in odd-numbered years.';
   const lead = ctx.s.method === 'ballot' ? 'In ' + ctx.name + ', the first party seats are filled on the primary ballot: ' : 'In ' + ctx.name + ', the first party seats are filled at ' + (ctx.code === 'NC' ? 'a precinct meeting' : 'a precinct meeting or caucus') + ': ';
   const b = String(ctx.s.base_unit || '').trim();
   return lead + b.charAt(0).toLowerCase() + b.slice(1) + (/[.!?]$/.test(b) ? '' : '.');
@@ -303,7 +304,7 @@ async function areaCard(ctx) {
     g.fillStyle = '#f07a80'; y += cf2 * 1.1; g.fillText(cl, pad, y);
   }
   g.font = SANS(600, 27); g.fillStyle = '#eef2f8'; y += 16;
-  for (const l of wrapAll(g, areaExplain(ctx), tw).slice(0, 4)) { y += 38; g.fillText(l, pad, y); }
+  for (const l of wrapAll(g, areaExplain(ctx), tw).slice(0, ctx.code === 'NC' ? 6 : 4)) { y += 38; g.fillText(l, pad, y); }
   y += 6;
   const rows = (s.timing || []).filter(t => t && t.label);
   const panel = (S, maxRows, draw, y0, noteMax = 2) => {
@@ -347,7 +348,7 @@ async function areaCard(ctx) {
   const artBottom = cavTop - 18;
   /* the map art is always drawn: the key dates box gives up room first (smaller type, fewer dates with a
      "N more dates in the full guide" line, notes cut to one line with "..."), down to a 180px art box */
-  const ART_MIN = 180, GAP = 24;
+  const ART_MIN = ctx.code === 'NC' ? 140 : 180, GAP = 24;
   const room = (S, n, nm) => artBottom - (y + panel(S, n, false, y, nm) + GAP);
   let S = 1.15, rowsMax = Math.min(rows.length, 4), noteMax = 2;
   const steps = [];
