@@ -1,10 +1,11 @@
 {
  "_comment": "Single source for the chapter directory, map and counts. Edit this file to add, change or remove a chapter. See README.md.",
- "_verified_through": "2026-12-13",
+ "_verified_through": "2026-12-16",
  "_sources": [
   "https://youngpatriotsofamerica.org/ (data/accounts.json, read 2026-12-13)",
   "https://youngpatriotsnc.com / github.com/publiussolon/nc-civic-atlas data/yp-chapters.json (official chapter sheet pulled 2026-12-05)",
-  "X profile lookups on 2026-12-13 to confirm each handle exists and to get its numeric id for DM links"
+  "X profile lookups on 2026-12-13 to confirm each handle exists and to get its numeric id for DM links",
+  "Owner request 2026-12-16: Dallas, Atlanta, Kansas City (Kansas, confirmed by the owner) and Polk County (Florida); X handles from exact display-name searches on X, 2026-12-16"
  ],
  "national": {
   "id": "national",
@@ -260,6 +261,16 @@
    "source": "national-site"
   },
   {
+   "id": "polk-county",
+   "name": "Young Patriots of Polk County",
+   "level": "county",
+   "state": "FL",
+   "area": "Polk County",
+   "x": "YPPolkCountyFL",
+   "x_id": "2126784087696306176",
+   "source": "Added at the project owner's request, 2026-12-16; X account found by exact display-name search on X, 2026-12-16"
+  },
+  {
    "id": "mesa-city",
    "name": "Young Patriots of Mesa",
    "level": "city",
@@ -278,6 +289,16 @@
    "x": "YPsofMiami",
    "x_id": "1101041991083802626",
    "source": "national-site"
+  },
+  {
+   "id": "atlanta-city",
+   "name": "Young Patriots of Atlanta",
+   "level": "city",
+   "state": "GA",
+   "area": "Atlanta",
+   "x": "YPsOfATL",
+   "x_id": "2131115066665668608",
+   "source": "Added at the project owner's request, 2026-12-16; X account found by exact display-name search on X, 2026-12-16"
   },
   {
    "id": "buckhead-city",
@@ -308,6 +329,16 @@
    "x": "YPsofLewiston",
    "x_id": "2128299214979694592",
    "source": "national-site"
+  },
+  {
+   "id": "kansas-city-city",
+   "name": "Young Patriots of Kansas City",
+   "level": "city",
+   "state": "KS",
+   "area": "Kansas City",
+   "x": "YPsofKansasCity",
+   "x_id": "2133306272069885952",
+   "source": "Added at the project owner's request, 2026-12-16; X account found by exact display-name search on X, 2026-12-16"
   },
   {
    "id": "charlotte-city",
@@ -348,6 +379,16 @@
    "x": "YPsofPortland",
    "x_id": "2126900835053641728",
    "source": "national-site"
+  },
+  {
+   "id": "dallas-city",
+   "name": "Young Patriots of Dallas",
+   "level": "city",
+   "state": "TX",
+   "area": "Dallas",
+   "x": "YPsofDallas",
+   "x_id": "2132298564478935040",
+   "source": "Added at the project owner's request, 2026-12-16; X account found by exact display-name search on X, 2026-12-16"
   },
   {
    "id": "hampton-roads-city",

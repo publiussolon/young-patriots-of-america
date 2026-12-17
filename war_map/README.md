@@ -50,6 +50,7 @@ The page mirrors the NC War Map (youngpatriotsnc.com/war_map/): full-bleed MapLi
 - `data/us-states.geojson`: 50 states + DC from the Census cartographic boundary file `cb_2024_us_state_20m`, simplified. Properties: `code`, `name`, `label` [lng,lat], `bbox` (Alaska's bbox is overridden so it fits across the antimeridian).
 - Rebuild it with `scripts/build-war-map-states.py` (needs pyshp and shapely; point it at the downloaded shapefile).
 - Deep links: `?state=XX` and `&layer=chapters`.
+- Chapters layer (Dec 16, 2026, wm15): inside a state, county outlines and names are shown for reference only (not clickable, no precinct drill-down). Each city and county chapter has a red dot, and its area is outlined in gold with a light fill when its state is open. Tapping a dot or outline opens that chapter's card. Shapes: `data/chapter-areas.geojson`, documented in `data/CHAPTER-AREAS.md`. The GOP Party layer still drills into counties and precincts.
 
 ## Compiled states (schema v2, Dec 15, 2026)
 

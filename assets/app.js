@@ -3,8 +3,8 @@
   'use strict';
   var CFG = window.YPA || {};
   var STATES = {"AL":"Alabama","AK":"Alaska","AZ":"Arizona","AR":"Arkansas","CA":"California","CO":"Colorado","CT":"Connecticut","DE":"Delaware","DC":"District of Columbia","FL":"Florida","GA":"Georgia","HI":"Hawaii","ID":"Idaho","IL":"Illinois","IN":"Indiana","IA":"Iowa","KS":"Kansas","KY":"Kentucky","LA":"Louisiana","ME":"Maine","MD":"Maryland","MA":"Massachusetts","MI":"Michigan","MN":"Minnesota","MS":"Mississippi","MO":"Missouri","MT":"Montana","NE":"Nebraska","NV":"Nevada","NH":"New Hampshire","NJ":"New Jersey","NM":"New Mexico","NY":"New York","NC":"North Carolina","ND":"North Dakota","OH":"Ohio","OK":"Oklahoma","OR":"Oregon","PA":"Pennsylvania","RI":"Rhode Island","SC":"South Carolina","SD":"South Dakota","TN":"Tennessee","TX":"Texas","UT":"Utah","VT":"Vermont","VA":"Virginia","WA":"Washington","WV":"West Virginia","WI":"Wisconsin","WY":"Wyoming"};
-  var LEVEL_LABEL = { 'state': 'State chapter', 'state-region': 'Area chapter', 'city': 'City chapter', 'special': 'Special account', 'national': 'National' };
-  var LEVEL_ORDER = { 'state': 0, 'state-region': 1, 'city': 2, 'special': 3 };
+  var LEVEL_LABEL = { 'state': 'State chapter', 'state-region': 'Area chapter', 'county': 'County chapter', 'city': 'City chapter', 'special': 'Special account', 'national': 'National' };
+  var LEVEL_ORDER = { 'state': 0, 'state-region': 1, 'county': 2, 'city': 3, 'special': 4 };
   var page = document.body.getAttribute('data-page') || '';
   var chapters = [];
   var selected = '';
@@ -51,7 +51,7 @@
     return l.length ? 'local' : 'none';
   }
   function whereOf(c) {
-    if (c.level === 'city') return [c.area, stateName(c.state)].filter(Boolean).join(', ');
+    if (c.level === 'city' || c.level === 'county') return [c.area, stateName(c.state)].filter(Boolean).join(', ');
     if (c.level === 'state-region') return [c.area, stateName(c.state)].filter(Boolean).join(' · ');
     if (c.level === 'state') return stateName(c.state);
     return 'Network account';
@@ -109,7 +109,7 @@
   /* ---------- pages ---------- */
   function initStats() {
     var s = chapters.filter(function (c) { return c.level === 'state'; }).length;
-    var l = chapters.filter(function (c) { return c.level === 'city' || c.level === 'state-region'; }).length;
+    var l = chapters.filter(function (c) { return c.level === 'city' || c.level === 'county' || c.level === 'state-region'; }).length;
     var set = function (k, v) { $$('[data-stat="' + k + '"]').forEach(function (e) { e.textContent = v; }); };
     set('state', s); set('local', l);
   }
@@ -136,7 +136,7 @@
       var term = (q.value || '').trim().toLowerCase(), st = fs.value, lv = fl.value;
       var items = chapters.filter(function (c) {
         if (st && c.state !== st) return false;
-        if (lv === 'local' ? !(c.level === 'city' || c.level === 'state-region') : (lv && c.level !== lv)) return false;
+        if (lv === 'local' ? !(c.level === 'city' || c.level === 'county' || c.level === 'state-region') : (lv && c.level !== lv)) return false;
         if (!term) return true;
         return [c.name, c.area, c.x, c.state, c.state ? stateName(c.state) : '', LEVEL_LABEL[c.level]].join(' ').toLowerCase().indexOf(term) >= 0;
       });

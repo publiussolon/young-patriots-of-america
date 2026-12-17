@@ -60,9 +60,10 @@ Everything on the map, directory, counts and Join page comes from **`data/chapte
 }
 ```
 
-- `level`: `state`, `state-region` (a part of a state, e.g. Northeast Ohio), `city`, or `special`.
+- `level`: `state`, `state-region` (a part of a state, e.g. Northeast Ohio), `county`, `city`, or `special`.
 - `state`: two-letter code. Leave empty for special accounts, which appear in the directory but not on the map.
-- `area`: the city or area name for `city` and `state-region` chapters.
+- `area`: the city, county or area name for `city`, `county` and `state-region` chapters.
+- City and county chapters get a red dot and an outline on the War Map's Chapters layer from `war_map/data/chapter-areas.geojson` (see `war_map/data/CHAPTER-AREAS.md`). Add the new chapter's shape there too.
 - `x`: the X handle without the @. `x_id` is the numeric X user id, used for the "DM on X" button. Leave it empty and the DM button is hidden. Look it up with any "X user id" tool.
 - `email` and `website` are optional. Only add contact details the chapter has made public.
 - Only list chapters you have verified. Keep `_verified_through` and `source` current.
