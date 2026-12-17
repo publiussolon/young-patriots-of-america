@@ -60,7 +60,16 @@ function hoverText(code) {
 /* ---------- map ---------- */
 function padding() { return desktop.matches ? {top: 80, bottom: 80, left: 410, right: 70} : {top: 24, bottom: 24, left: 24, right: 24}; }
 const motion = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900;
-function fitState(code) { const b = byCode.get(code)?.properties.bbox; if (b) map.fitBounds([[b[0], b[1]], [b[2], b[3]]], {padding: padding(), maxZoom: 7, duration: motion()}); }
+/* Phones, Chapters layer only: keep room on the right for the zoom/home button column, so a chapter dot on a state's east edge (Kansas City, KS) stays clear of the buttons */
+function statePad() {
+  const pad = padding();
+  if (desktop.matches || !onChapters() || !map) return pad;
+  const m = map.getContainer().getBoundingClientRect();
+  let left = m.right;
+  for (const el of map.getContainer().querySelectorAll('.maplibregl-ctrl-bottom-right .maplibregl-ctrl-group')) { const r = el.getBoundingClientRect(); if (r.width) left = Math.min(left, r.left); }
+  return {...pad, right: Math.max(pad.right, Math.ceil(m.right - left) + 10)};
+}
+function fitState(code) { const b = byCode.get(code)?.properties.bbox; if (b) map.fitBounds([[b[0], b[1]], [b[2], b[3]]], {padding: statePad(), maxZoom: 7, duration: motion()}); }
 function goHome() { state.code = null; clearDrill(); markState(null); clearMarker(); closeGuide(); map.fitBounds(US_BOUNDS, {padding: padding(), duration: 700}); syncUrl(); renderHome(); }
 class HomeControl {
   onAdd() {
