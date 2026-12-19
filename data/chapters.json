@@ -1,11 +1,12 @@
 {
  "_comment": "Single source for the chapter directory, map and counts. Edit this file to add, change or remove a chapter. See README.md.",
- "_verified_through": "2026-12-16",
+ "_verified_through": "2026-12-19",
  "_sources": [
   "https://youngpatriotsofamerica.org/ (data/accounts.json, read 2026-12-13)",
   "https://youngpatriotsnc.com / github.com/publiussolon/nc-civic-atlas data/yp-chapters.json (official chapter sheet pulled 2026-12-05)",
   "X profile lookups on 2026-12-13 to confirm each handle exists and to get its numeric id for DM links",
-  "Owner request 2026-12-16: Dallas, Atlanta, Kansas City (Kansas, confirmed by the owner) and Polk County (Florida); X handles from exact display-name searches on X, 2026-12-16"
+  "Owner request 2026-12-16: Dallas, Atlanta, Kansas City (Kansas, confirmed by the owner) and Polk County (Florida); X handles from exact display-name searches on X, 2026-12-16",
+  "Owner request 2026-12-19: 49-account follower list; added Nebraska, Wichita, Vashon Island and Southern Shenandoah (X profiles checked 2026-12-19)"
  ],
  "national": {
   "id": "national",
@@ -151,6 +152,16 @@
    "email": "youngpatriotsNC@gmail.com"
   },
   {
+   "id": "nebraska-state",
+   "name": "Young Patriots of Nebraska",
+   "level": "state",
+   "state": "NE",
+   "area": "",
+   "x": "NebraskaYP",
+   "x_id": "2125858860275560448",
+   "source": "Owner request 2026-12-19: review of the 49-account Young Patriots follower list; X profile checked 2026-12-19"
+  },
+  {
    "id": "new-mexico-state",
    "name": "Young Patriots of New Mexico",
    "level": "state",
@@ -261,6 +272,16 @@
    "source": "national-site"
   },
   {
+   "id": "southern-shenandoah-area",
+   "name": "Young Patriots of Southern Shenandoah",
+   "level": "state-region",
+   "state": "VA",
+   "area": "Southern Shenandoah",
+   "x": "YPsofSouthShen",
+   "x_id": "2126130337516310528",
+   "source": "Owner request 2026-12-19: review of the 49-account Young Patriots follower list; X profile checked 2026-12-19; X display name 'YPsofSouthernShenandoah'; its posts say 'Southern Shenandoah/Blue Ridge Mountains here in Virginia' and invite people 'in Lynchburg Virginia or the surrounding counties', with no county list"
+  },
+  {
    "id": "polk-county",
    "name": "Young Patriots of Polk County",
    "level": "county",
@@ -341,6 +362,16 @@
    "source": "Added at the project owner's request, 2026-12-16; X account found by exact display-name search on X, 2026-12-16"
   },
   {
+   "id": "wichita-city",
+   "name": "Young Patriots of Wichita",
+   "level": "city",
+   "state": "KS",
+   "area": "Wichita",
+   "x": "YPsofWichita",
+   "x_id": "2133774138326077440",
+   "source": "Owner request 2026-12-19: review of the 49-account Young Patriots follower list; X profile checked 2026-12-19; bio: YP Chapter of Wichita Kansas"
+  },
+  {
    "id": "charlotte-city",
    "name": "Young Patriots of Charlotte",
    "level": "city",
@@ -399,6 +430,16 @@
    "x": "YPsofHR",
    "x_id": "1214345500255805446",
    "source": "national-site"
+  },
+  {
+   "id": "vashon-island",
+   "name": "Young Patriots of Vashon Island",
+   "level": "city",
+   "state": "WA",
+   "area": "Vashon Island",
+   "x": "YPsOfVashon",
+   "x_id": "2127192552822697984",
+   "source": "Owner request 2026-12-19: review of the 49-account Young Patriots follower list; X profile checked 2026-12-19; its post says it is the Young Patriots of Vashon Island, WA"
   },
   {
    "id": "richmond-city",
