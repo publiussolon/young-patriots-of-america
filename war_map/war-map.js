@@ -902,7 +902,7 @@ function wireSearch() {
 
 /* ---------- start ---------- */
 async function start() {
-  const [geo, st, ch, lg, ar] = await Promise.all([json('data/us-states.geojson'), json('data/states.json'), json('/data/chapters.json'), json('logos/logos.json').catch(() => ({logos: []})), json('data/chapter-areas.geojson?v=wm18').catch(e => { console.warn(e); return {features: []}; })]);
+  const [geo, st, ch, lg, ar] = await Promise.all([json('data/us-states.geojson'), json('data/states.json'), json('/data/chapters.json'), json('logos/logos.json').catch(() => ({logos: []})), json('data/chapter-areas.geojson?v=wm19').catch(e => { console.warn(e); return {features: []}; })]);
   areas = ar.features || [];
   states = geo.features; rules = st.states || {}; chapters = ch.chapters || []; logos = new Set((lg.logos || []).map(c => String(c).toLowerCase()));
   for (const f of states) byCode.set(f.properties.code, f);

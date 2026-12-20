@@ -6,7 +6,8 @@
   "https://youngpatriotsnc.com / github.com/publiussolon/nc-civic-atlas data/yp-chapters.json (official chapter sheet pulled 2026-12-05)",
   "X profile lookups on 2026-12-13 to confirm each handle exists and to get its numeric id for DM links",
   "Owner request 2026-12-16: Dallas, Atlanta, Kansas City (Kansas, confirmed by the owner) and Polk County (Florida); X handles from exact display-name searches on X, 2026-12-16",
-  "Owner request 2026-12-19: 49-account follower list; added Nebraska, Wichita, Vashon Island and Southern Shenandoah (X profiles checked 2026-12-19)"
+  "Owner request 2026-12-19: 49-account follower list; added Nebraska, Wichita, Vashon Island and Southern Shenandoah (X profiles checked 2026-12-19)",
+  "Owner decisions 2026-12-19: Louisiana handle corrected to YPsLouisiana (x_id 2125448740932657152); Cobb County, GA added; California and the flagged non-chapter accounts left off"
  ],
  "national": {
   "id": "national",
@@ -125,9 +126,9 @@
    "level": "state",
    "state": "LA",
    "area": "",
-   "x": "YPsofLA",
-   "x_id": "2129734852505194497",
-   "source": "national-site"
+   "x": "YPsLouisiana",
+   "x_id": "2125448740932657152",
+   "source": "national-site; handle corrected to YPsLouisiana and x_id fixed at the project owner's direction, 2026-12-19 (the previous YPsofLA is not found on X, and the old x_id belonged to YPsofGaming)"
   },
   {
    "id": "michigan-state",
@@ -290,6 +291,15 @@
    "x": "YPPolkCountyFL",
    "x_id": "2126784087696306176",
    "source": "Added at the project owner's request, 2026-12-16; X account found by exact display-name search on X, 2026-12-16"
+  },
+  {
+   "id": "cobb-county",
+   "name": "Young Patriots of Cobb County",
+   "level": "county",
+   "state": "GA",
+   "area": "Cobb County",
+   "x": "YPsOfCobb",
+   "source": "Owner request 2026-12-19: keep Young Patriots of Cobb County from the 49-account follower list; handle as printed on that list. X returned 'user not found' for @YPsOfCobb on 2026-12-19, so the numeric id is left out and no DM button is shown"
   },
   {
    "id": "mesa-city",
