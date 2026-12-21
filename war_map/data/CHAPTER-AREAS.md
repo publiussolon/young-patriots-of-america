@@ -6,7 +6,7 @@ Properties: `id`, `state`, `kind` (`city`, `county`, `area`, `cdp` or `point`), 
 
 | Chapter | Outline | Dot |
 |---|---|---|
-| Mesa AZ, Wichita KS, Miami FL, Atlanta GA, Coeur d'Alene ID, Lewiston ID, Kansas City KS, Charlotte NC, Cincinnati OH, Columbus OH, Portland OR, Dallas TX, Richmond VA, Eau Claire WI | City limits: U.S. Census Bureau 2024 cartographic boundary file, places, 1:500,000 (`cb_2024_<state FIPS>_place_500k`, https://www2.census.gov/geo/tiger/GENZ2024/shp/), simplified with mapshaper (interval 80 m) | Census 2024 Gazetteer internal point (https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_Gaz_place_national.zip) |
+| Mesa AZ, Wichita KS, Miami FL, Atlanta GA, Coeur d'Alene ID, Lewiston ID, Kansas City KS, Charlotte NC, Raleigh NC, Cincinnati OH, Columbus OH, Portland OR, Dallas TX, Richmond VA, Eau Claire WI | City limits: U.S. Census Bureau 2024 cartographic boundary file, places, 1:500,000 (`cb_2024_<state FIPS>_place_500k`, https://www2.census.gov/geo/tiger/GENZ2024/shp/), simplified with mapshaper (interval 80 m) | Census 2024 Gazetteer internal point (https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_Gaz_place_national.zip) |
 | Polk County FL | The county outline from `war_map/geo/counties/fl.json` (Census `cb_2024_us_county_500k`) | Census 2024 Gazetteer county internal point |
 | Cobb County GA | The county outline from `war_map/geo/counties/ga.json` (Census `cb_2024_us_county_500k`) | Census 2024 Gazetteer county internal point |
 | Hampton Roads VA | The seven cities of Hampton Roads (Chesapeake, Hampton, Newport News, Norfolk, Portsmouth, Suffolk, Virginia Beach), dissolved from `war_map/geo/counties/va.json` | Norfolk's Census 2024 Gazetteer internal point |
@@ -16,4 +16,4 @@ Properties: `id`, `state`, `kind` (`city`, `county`, `area`, `cdp` or `point`), 
 
 Kansas City is Kansas City, Kansas (place GEOID 2036000), confirmed by the project owner on 2026-12-16.
 
-Retrieved 2026-12-16; Wichita, Vashon Island and Southern Shenandoah added 2026-12-19; Cobb County added 2026-12-19. Rebuild with `/workspace/ypa-geo-work/build_chapter_areas.py` (mapshaper). To add a city chapter, add its place GEOID to `PLACES` in that script and rerun it.
+Retrieved 2026-12-16; Wichita, Vashon Island and Southern Shenandoah added 2026-12-19; Cobb County added 2026-12-19; Raleigh NC added 2026-12-20. Rebuild with `/workspace/ypa-geo-work/build_chapter_areas.py` (mapshaper). To add a city chapter, add its place GEOID to `PLACES` in that script and rerun it.

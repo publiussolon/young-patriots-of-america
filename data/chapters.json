@@ -1,13 +1,14 @@
 {
  "_comment": "Single source for the chapter directory, map and counts. Edit this file to add, change or remove a chapter. See README.md.",
- "_verified_through": "2026-12-19",
+ "_verified_through": "2026-12-20",
  "_sources": [
   "https://youngpatriotsofamerica.org/ (data/accounts.json, read 2026-12-13)",
   "https://youngpatriotsnc.com / github.com/publiussolon/nc-civic-atlas data/yp-chapters.json (official chapter sheet pulled 2026-12-05)",
   "X profile lookups on 2026-12-13 to confirm each handle exists and to get its numeric id for DM links",
   "Owner request 2026-12-16: Dallas, Atlanta, Kansas City (Kansas, confirmed by the owner) and Polk County (Florida); X handles from exact display-name searches on X, 2026-12-16",
   "Owner request 2026-12-19: 49-account follower list; added Nebraska, Wichita, Vashon Island and Southern Shenandoah (X profiles checked 2026-12-19)",
-  "Owner decisions 2026-12-19: Louisiana handle corrected to YPsLouisiana (x_id 2125448740932657152); Cobb County, GA added; California and the flagged non-chapter accounts left off"
+  "Owner decisions 2026-12-19: Louisiana handle corrected to YPsLouisiana (x_id 2125448740932657152); Cobb County, GA added; California and the flagged non-chapter accounts left off",
+  "Owner request 2026-12-20: Young Patriots of Raleigh (NC, city), @YPsofRaleigh (x_id 2134867042905841664); X profile checked 2026-12-20"
  ],
  "national": {
   "id": "national",
@@ -390,6 +391,16 @@
    "x": "YPsofCharlotte",
    "x_id": "2125730556214214656",
    "source": "national-site"
+  },
+  {
+   "id": "raleigh-city",
+   "name": "Young Patriots of Raleigh",
+   "level": "city",
+   "state": "NC",
+   "area": "Raleigh",
+   "x": "YPsofRaleigh",
+   "x_id": "2134867042905841664",
+   "source": "Owner request 2026-12-20: add Young Patriots of Raleigh (https://x.com/ypsofraleigh); X profile checked 2026-12-20; display name 'Young Patriots of Raleigh'; location on X: Raleigh, NC; bio: Christ is King | America First"
   },
   {
    "id": "cincinnati-city",
