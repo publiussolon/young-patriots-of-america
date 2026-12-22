@@ -36,7 +36,12 @@ const mailto = (subject, body) => 'mailto:' + EMAIL + '?subject=' + encodeURICom
 
 let map, popup, marker, hovered = null, selectedId = null;
 let states = [], byCode = new Map(), rules = {}, chapters = [], logos = new Set(), areas = [];
-const state = {layer: 'rules', code: null, county: null, precinct: null};
+const state = {layer: 'rules', code: null, county: null, precinct: null, ptChamber: 'house', district: null};
+const PT_V = '20261221-wm21';
+const C_PT_HOUSE = '#c6373b', C_PT_SEN2 = '#b83236', C_PT_SEN1 = '#d97836', C_PT_MUTE = '#182334';
+const PARTY_COLOR = {R: '#d94848', D: '#4b83d8', I: '#c7a44a', L: '#d9a826', G: '#4ba36b', C: '#8f72c7', W: '#7d8fa8', O: '#7d8fa8'};
+let ptData = null, ptGeo = null, ptLoadPromise = null, ptHover = null, ptFilterText = '';
+const onTargets = () => state.layer === 'targets';
 
 /* ---------- data helpers ---------- */
 const info = code => rules[code] || null;
@@ -46,11 +51,24 @@ const chaptersIn = code => chapters.filter(c => c.state === code).sort((a, b) =>
 function chapterStatus(code) { const l = chaptersIn(code); return l.some(c => c.level === 'state') ? 'has' : l.length ? 'local' : 'none'; }
 const compiledCodes = () => Object.keys(rules).filter(isCompiled).sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
 function fillOf(code) {
+  if (state.layer === 'targets') {
+    if (state.ptChamber === 'house') return C_PT_MUTE;
+    const sens = ptData?.senate?.[code] || [];
+    return sens.length >= 2 ? C_PT_SEN2 : sens.length === 1 ? C_PT_SEN1 : C_PT_MUTE;
+  }
   if (state.layer === 'chapters') { const s = chapterStatus(code); return s === 'has' ? C_MEETING : s === 'local' ? C_LOCAL : C_NONE; }
   const s = info(code); return s?.status === 'compiled' ? (s.method === 'ballot' ? C_BALLOT : C_MEETING) : C_NONE;
 }
 function hoverText(code) {
   const n = nameOf(code);
+  if (state.layer === 'targets') {
+    if (state.ptChamber === 'senate') {
+      const sens = ptData?.senate?.[code] || [];
+      if (!sens.length) return [n, 'No Republican U.S. Senators (120th Congress)'];
+      return [n, sens.length + ' GOP Senator' + (sens.length > 1 ? 's' : '') + ' · ' + sens.map(s => s.name).join(', ')];
+    }
+    return [n, 'Tap a highlighted district for representative & vote totals'];
+  }
   if (state.layer === 'chapters') { const l = chaptersIn(code), s = chapterStatus(code); return [n, s === 'none' ? 'No chapter yet' : (s === 'has' ? 'State chapter' : 'Local chapter only') + ' · ' + l.length + ' listed']; }
   const s = info(code);
   if (s?.status === 'compiled') return [n, METHOD[s.method]];
@@ -70,7 +88,7 @@ function statePad() {
   return {...pad, right: Math.max(pad.right, Math.ceil(m.right - left) + 10)};
 }
 function fitState(code) { const b = byCode.get(code)?.properties.bbox; if (b) map.fitBounds([[b[0], b[1]], [b[2], b[3]]], {padding: statePad(), maxZoom: 7, duration: motion()}); }
-function goHome() { state.code = null; clearDrill(); markState(null); clearMarker(); closeGuide(); map.fitBounds(US_BOUNDS, {padding: padding(), duration: 700}); syncUrl(); renderHome(); }
+function goHome() { state.code = null; state.district = null; clearDrill(); markState(null); markDistrict(null); clearMarker(); closeGuide(); map.fitBounds(US_BOUNDS, {padding: padding(), duration: 700}); syncUrl(); renderHome(); }
 class HomeControl {
   onAdd() {
     const jump = (code, label) => h('button', {type: 'button', class: 'jump', title: 'Go to ' + label, 'aria-label': 'Go to ' + label, text: code, onclick: () => selectState(code)});
@@ -118,6 +136,7 @@ function addLayers() {
     layout: {'text-field': ['get', 'name'], 'text-size': ['interpolate', ['linear'], ['zoom'], 3, 9, 6, 13], 'text-font': ['Noto Sans Regular']},
     paint: {'text-color': '#e7edf6', 'text-halo-color': '#0a1424', 'text-halo-width': 1.2}});
   addChapterLayers();
+  addPrimaryTargetLayers();
 }
 function setHover(id) {
   if (hovered && hovered !== id) map.setFeatureState({source: 'states', id: hovered}, {hover: false});
@@ -134,6 +153,35 @@ function markState(code) {
 function pick(point) { return map.queryRenderedFeatures(point, {layers: ['states-fill']})[0] || null; }
 const pickIn = (point, layer) => map.getLayer(layer) ? map.queryRenderedFeatures(point, {layers: [layer]})[0] || null : null;
 function onMove(e) {
+  if (onTargets()) {
+    if (state.ptChamber === 'house') {
+      const df = pickIn(e.point, 'pt-house-fill');
+      setPtHover(df ? df.properties.id : null);
+      setHover(null);
+      if (df) {
+        map.getCanvas().style.cursor = 'pointer';
+        if (!desktop.matches) return;
+        const d = ptData?.house?.[df.properties.id];
+        if (d) {
+          const mTxt = 'R +' + Number(d.margin_pct).toFixed(1) + '% · ' + d.total_votes.toLocaleString('en-US') + ' votes';
+          popup.setLngLat(e.lngLat).setDOMContent(h('div', {}, h('strong', {text: d.id + ' · ' + d.rep + ' (R)'}), h('span', {text: mTxt}))).addTo(map);
+        }
+        return;
+      }
+      popup.remove(); map.getCanvas().style.cursor = ''; return;
+    }
+    setPtHover(null);
+    const f = pick(e.point);
+    if (!f) { setHover(null); popup.remove(); map.getCanvas().style.cursor = ''; return; }
+    const hasSen = (ptData?.senate?.[f.properties.code] || []).length > 0;
+    setHover(hasSen ? f.id : null);
+    map.getCanvas().style.cursor = hasSen ? 'pointer' : '';
+    if (!desktop.matches) return;
+    const [a, b] = hoverText(f.properties.code);
+    popup.setLngLat(e.lngLat).setDOMContent(h('div', {}, h('strong', {text: a}), b ? h('span', {text: b}) : null)).addTo(map);
+    return;
+  }
+  setPtHover(null);
   const chf = onChapters() ? pickChapter(e.point) : null;
   if (chf) {
     setHover(null); hoverOn('counties', null); map.getCanvas().style.cursor = 'pointer';
@@ -163,6 +211,16 @@ function onMove(e) {
 }
 function onClick(e) {
   popup.remove();
+  if (onTargets()) {
+    if (state.ptChamber === 'house') {
+      const df = pickIn(e.point, 'pt-house-fill');
+      if (df) selectDistrict(df.properties.id);
+      return;
+    }
+    const f = pick(e.point);
+    if (f && (ptData?.senate?.[f.properties.code] || []).length > 0) selectSenateState(f.properties.code);
+    return;
+  }
   if (onChapters()) {
     const chf = pickChapter(e.point);
     if (chf) { openChapter(chf.properties.id); return; }
@@ -355,16 +413,28 @@ function rowList(items) {
 }
 function legend() {
   legendBase();
+  if (onTargets()) return;
   if (onChapters()) { $('legend').append(h('span', {class: 'hint drill-hint', text: state.code ? 'Red dots and gold outlines: city, county and area chapters. Tap one for details. Other lines: counties, for reference.' : 'Red dots: city, county and area chapters. Tap one for details.'})); return; }
   if (state.code) $('legend').append(h('span', {class: 'hint drill-hint', text: state.county ? 'Lines: 2020 Census precincts (voting districts). Tap one for its name and ID.' : 'Lines: counties. Tap one to see its precincts.'}));
 }
 function legendBase() {
   const el = $('legend'), item = (c, t) => h('span', {class: 'sw'}, h('i', {style: 'background:' + c}), t);
+  if (state.layer === 'targets') {
+    if (state.ptChamber === 'senate') {
+      const m = ptData?.meta;
+      el.replaceChildren(h('b', {text: 'Primary Targets · Senate'}), item(C_PT_SEN2, '2 GOP Senators (17 states)'), item(C_PT_SEN1, '1 GOP Senator (10 states)'), item(C_PT_MUTE, '0 GOP Senators'), h('span', {class: 'hint', text: (m ? m.senate_gop_seats + ' Republican Senators · ' : '') + '120th Congress'}));
+    } else {
+      const m = ptData?.meta;
+      el.replaceChildren(h('b', {text: 'Primary Targets · House'}), item(C_PT_HOUSE, 'Republican House seat' + (m ? ' (' + m.house_gop_seats + ')' : '')), item(C_PT_MUTE, 'Other districts'), h('span', {class: 'hint', text: '120th Congress (post-2026 midterms) · Tap any district'}));
+    }
+    return;
+  }
   if (state.layer === 'chapters') el.replaceChildren(h('b', {text: 'Chapters'}), item(C_MEETING, 'State chapter'), item(C_LOCAL, 'Local chapter only'), item(C_NONE, 'No chapter yet'), h('span', {class: 'sw'}, h('i', {class: 'dot', style: 'background:' + C_DOT}), 'City, county or area chapter'), h('span', {class: 'hint', text: 'Source: Young Patriots chapter directory'}));
   else el.replaceChildren(h('b', {text: 'GOP Party'}), item(C_MEETING, 'Meeting or caucus'), item(C_BALLOT, 'Primary ballot'), item(C_NONE, 'Not compiled'), h('span', {class: 'hint', text: 'Source: state party rules and state law · How the first party seat is filled'}));
 }
 function renderHome() {
   status('');
+  if (state.layer === 'targets') { renderTargetsHome(); return; }
   if (state.layer === 'chapters') {
     const withState = [...new Set(chapters.filter(c => c.level === 'state').map(c => c.state))];
     const local = chapters.filter(c => c.level === 'city' || c.level === 'county' || c.level === 'state-region').length;
@@ -661,6 +731,11 @@ function shareControl(code, compact) {
 /* ---------- select a state: modal first, panel behind ---------- */
 function selectState(code, {fly = true, open = true, county = null, precinct = null} = {}) {
   if (!byCode.has(code)) return;
+  if (onTargets()) {
+    if (state.ptChamber === 'senate') { selectSenateState(code, {fly}); return; }
+    if (fly) fitState(code);
+    return;
+  }
   if (onChapters()) { county = null; precinct = null; }
   state.code = code;
   markState(code);
@@ -671,6 +746,7 @@ function selectState(code, {fly = true, open = true, county = null, precinct = n
   if (open && !county) openGuide(code);
 }
 function renderState(code) {
+  if (onTargets()) { renderSenateState(code); return; }
   if (state.county && drill.code === code && drill.byC.has(state.county)) { renderCounty(code, state.county); return; }
   if (onChapters()) { renderChapterPanel(code); return; }
   const s = info(code), n = nameOf(code), back = () => goBack();
@@ -716,20 +792,273 @@ function closeGuide() { const d = $('guide'); if (d.open) d.close ? d.close() : 
 /* A guide opened by a search: when it closes (X, Close, backdrop, Escape), land on the map. */
 let fromSearch = false;
 
+/* ---------- Primary Targets layer (120th Congress House & Senate) ---------- */
+function ordinal(n) {
+  const num = Number(n);
+  if (!Number.isFinite(num)) return n;
+  const s = ['th', 'st', 'nd', 'rd'], v = num % 100;
+  return num + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+function districtLongTitle(d) {
+  return d.district === 'AL' ? d.state_name + ' At-Large' : d.state_name + '’s ' + ordinal(d.district) + ' District';
+}
+async function ensurePrimaryTargets() {
+  if (ptData && ptGeo) return true;
+  if (!ptLoadPromise) {
+    ptLoadPromise = Promise.all([
+      json('data/primary-targets.json?v=' + PT_V),
+      json('data/primary-targets-house.geojson?v=' + PT_V),
+    ]).then(([d, g]) => {
+      ptData = d; ptGeo = g;
+      map?.getSource('pt-house')?.setData(ptGeo);
+      return true;
+    }).catch(e => { ptLoadPromise = null; throw e; });
+  }
+  return ptLoadPromise;
+}
+function addPrimaryTargetLayers() {
+  const before = map.getLayer('state-labels') ? 'state-labels' : undefined;
+  const hover = (on, off) => ['case', ['boolean', ['feature-state', 'hover'], false], on, off];
+  const sel = (on, off) => ['case', ['boolean', ['feature-state', 'selected'], false], on, off];
+  map.addSource('pt-house', {type: 'geojson', data: emptyFC(), promoteId: 'id'});
+  map.addLayer({id: 'pt-house-fill', type: 'fill', source: 'pt-house', layout: {visibility: 'none'}, paint: {
+    'fill-color': sel('#e0484c', hover('#dc464a', C_PT_HOUSE)),
+    'fill-opacity': sel(.92, hover(.88, .78))}}, before);
+  map.addLayer({id: 'pt-house-line', type: 'line', source: 'pt-house', layout: {visibility: 'none'}, paint: {
+    'line-color': sel('#ffd166', '#162133'),
+    'line-width': ['interpolate', ['linear'], ['zoom'], 3, sel(2.4, .65), 7, sel(3.2, 1.3)],
+    'line-opacity': sel(1, .85)}}, before);
+  map.addLayer({id: 'pt-house-hover', type: 'line', source: 'pt-house', layout: {visibility: 'none'}, paint: {
+    'line-color': '#ffffff', 'line-width': 2, 'line-opacity': hover(.95, 0)}}, before);
+}
+function setPtHover(id) {
+  if (!map?.getSource('pt-house')) return;
+  if (ptHover && ptHover !== id) map.setFeatureState({source: 'pt-house', id: ptHover}, {hover: false});
+  ptHover = id;
+  if (id) map.setFeatureState({source: 'pt-house', id}, {hover: true});
+}
+let ptSelectedId = null;
+function markDistrict(id) {
+  if (ptSelectedId && map?.getSource('pt-house')) map.setFeatureState({source: 'pt-house', id: ptSelectedId}, {selected: false});
+  ptSelectedId = id;
+  if (id && map?.getSource('pt-house')) map.setFeatureState({source: 'pt-house', id}, {selected: true});
+}
+function paintPrimaryTargetLayers() {
+  const showHouse = onTargets() && state.ptChamber === 'house';
+  const v = showHouse ? 'visible' : 'none';
+  for (const id of ['pt-house-fill', 'pt-house-line', 'pt-house-hover']) {
+    if (map?.getLayer(id)) map.setLayoutProperty(id, 'visibility', v);
+  }
+  const tog = $('pt-toggle');
+  if (tog) {
+    tog.hidden = !onTargets();
+    tog.querySelectorAll('[data-chamber]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.chamber === state.ptChamber)));
+  }
+}
+function voteBreakdownBlock(rec, opts = {}) {
+  const cands = rec.candidates || [];
+  const total = rec.total_votes || cands.reduce((a, c) => a + (c.votes || 0), 0);
+  const bar = h('div', {class: 'pt-bar', 'aria-hidden': 'true'},
+    cands.filter(c => (c.pct || 0) > 0).map(c => h('i', {style: 'width:' + Math.max(1.5, c.pct) + '%;background:' + (PARTY_COLOR[c.party] || '#7d8fa8')})));
+  const tbl = h('table', {class: 'votes'},
+    h('thead', {}, h('tr', {}, h('th', {text: 'Candidate'}), h('th', {text: 'Votes'}), h('th', {text: 'Share'}))),
+    h('tbody', {},
+      cands.map(c => h('tr', {},
+        h('td', {}, h('span', {class: 'dot', style: 'background:' + (PARTY_COLOR[c.party] || '#7d8fa8')}), c.name + (c.party ? ' (' + c.party + ')' : '')),
+        h('td', {text: Number(c.votes || 0).toLocaleString('en-US')}),
+        h('td', {text: (c.pct != null ? Number(c.pct).toFixed(1) : (total ? (100 * c.votes / total).toFixed(1) : '0.0')) + '%'}))),
+      h('tr', {class: 'total'}, h('td', {text: 'Total votes'}), h('td', {text: Number(total).toLocaleString('en-US')}), h('td', {text: ''}))));
+  const mPct = rec.margin_pct != null ? Number(rec.margin_pct).toFixed(1) + '%' : '';
+  const mVotes = rec.margin_votes != null ? '+' + Number(rec.margin_votes).toLocaleString('en-US') + ' votes' : '';
+  const marginLine = h('div', {class: 'pt-margin-line'},
+    h('span', {text: opts.electionLabel || 'Nov 3, 2026 General Election'}),
+    h('b', {text: 'R +' + mPct + (mVotes ? ' (' + mVotes + ')' : '')}));
+  return [bar, tbl, marginLine, rec.note ? h('p', {class: 'pt-note', text: rec.note}) : null];
+}
+function ptChamberToggleInline() {
+  return h('div', {class: 'pt-chamber-row', role: 'group', 'aria-label': 'Chamber'},
+    h('button', {type: 'button', 'aria-pressed': String(state.ptChamber === 'house'), text: 'House (175)', onclick: () => setPtChamber('house')}),
+    h('button', {type: 'button', 'aria-pressed': String(state.ptChamber === 'senate'), text: 'Senate (44)', onclick: () => setPtChamber('senate')}));
+}
+function selectDistrict(id, {fly = true} = {}) {
+  const d = ptData?.house?.[id];
+  if (!d) return;
+  state.district = id;
+  state.code = null;
+  markState(null);
+  markDistrict(id);
+  if (fly && d.bbox) {
+    map.fitBounds([[d.bbox[0], d.bbox[1]], [d.bbox[2], d.bbox[3]]], {padding: padding(), maxZoom: 7.5, duration: motion()});
+  }
+  syncUrl();
+  renderDistrictPanel(d);
+}
+function renderDistrictPanel(d) {
+  setPanel(
+    ...head({eyebrow: 'Primary Targets · 120th Congress (House)', title: d.id + ' · ' + districtLongTitle(d), back: () => { state.district = null; markDistrict(null); syncUrl(); renderTargetsHome(); }}),
+    h('div', {class: 'pt-card'},
+      h('div', {class: 'pt-rep-head'},
+        h('h3', {class: 'pt-rep-name', text: d.rep}),
+        h('span', {class: 'pt-chip r', text: 'Republican'})),
+      h('div', {class: 'pt-meta-row'},
+        h('span', {class: 'pt-chip', text: d.incumbent ? 'Incumbent re-elected' : 'Incoming representative'}),
+        h('span', {class: 'pt-chip', text: '2026 General · ' + d.total_votes.toLocaleString('en-US') + ' votes'})),
+      ...voteBreakdownBlock(d, {electionLabel: 'Nov 3, 2026 General Election'})),
+    h('p', {class: 'note', text: 'Source: Official 2026 general election results compiled from state election authorities via Wikipedia and AP News. District outlines use U.S. Census Bureau 119th Congress cartographic boundaries.'}));
+}
+function selectSenateState(code, {fly = true} = {}) {
+  const sens = ptData?.senate?.[code];
+  if (!sens?.length) return;
+  state.code = code;
+  state.district = null;
+  markDistrict(null);
+  markState(code);
+  if (fly) fitState(code);
+  syncUrl();
+  renderSenateState(code);
+}
+function renderSenateState(code) {
+  const sens = ptData?.senate?.[code] || [], n = nameOf(code);
+  if (!sens.length) { renderTargetsHome(); return; }
+  const cards = sens.map(s => {
+    const eType = s.last_election_type === 'special' ? 'Special Election' : 'General Election';
+    const clsRoman = s.class === 1 ? 'Class I' : s.class === 2 ? 'Class II' : 'Class III';
+    return h('div', {class: 'pt-card'},
+      h('div', {class: 'pt-rep-head'},
+        h('h3', {class: 'pt-rep-name', text: s.name}),
+        h('span', {class: 'pt-chip r', text: 'Republican'})),
+      h('div', {class: 'pt-meta-row'},
+        h('span', {class: 'pt-chip next', text: 'Next up: ' + s.next_election}),
+        h('span', {class: 'pt-chip', text: clsRoman + ' · Last elected ' + s.last_election_year})),
+      ...voteBreakdownBlock(s, {electionLabel: s.last_election_year + ' ' + eType}));
+  });
+  setPanel(
+    ...head({eyebrow: 'Primary Targets · 120th Congress (Senate)', title: n,
+      lede: sens.length + ' Republican U.S. Senator' + (sens.length > 1 ? 's' : '') + ' in the 120th Congress.',
+      back: () => { state.code = null; markState(null); syncUrl(); renderTargetsHome(); }}),
+    ...cards,
+    h('p', {class: 'note', text: 'Source: Official general/special election results (2026, 2024, or 2022) compiled from state election authorities via Wikipedia and AP News.'}));
+}
+function renderTargetsHome() {
+  if (!ptData) {
+    setPanel(...head({eyebrow: 'Primary Targets', title: '120th Congress Republican Seats'}),
+      h('p', {class: 'lede', text: 'Loading congressional districts and election results…'}));
+    return;
+  }
+  const m = ptData.meta;
+  if (state.ptChamber === 'senate') {
+    const codes = Object.keys(ptData.senate).sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+    const q = ptFilterText.trim().toLowerCase();
+    const filtered = q ? codes.filter(c => {
+      const sens = ptData.senate[c];
+      return nameOf(c).toLowerCase().includes(q) || c.toLowerCase().includes(q) || sens.some(s => s.name.toLowerCase().includes(q) || String(s.next_election).includes(q));
+    }) : codes;
+    const listWrap = h('div', {id: 'pt-list'}, rowList(filtered.map(c => {
+      const sens = ptData.senate[c];
+      return {
+        title: nameOf(c),
+        num: sens.length + ' GOP',
+        cls: sens.length >= 2 ? 'm-ballot' : 'm-meeting',
+        sub: sens.map(s => s.name + ' (’' + String(s.next_election).slice(2) + ')').join(' · '),
+        onclick: () => selectSenateState(c)
+      };
+    })));
+    const input = h('input', {class: 'pt-filter', type: 'search', value: ptFilterText, placeholder: 'Filter by state, senator, or year (2028, 2030, 2032)…', 'aria-label': 'Filter Republican Senate states',
+      oninput: e => { ptFilterText = e.target.value; renderTargetsHome(); const el = document.querySelector('.pt-filter'); if (el) { el.focus(); el.setSelectionRange(ptFilterText.length, ptFilterText.length); } }});
+    setPanel(
+      ...head({eyebrow: 'Primary Targets · 120th Congress', title: 'Republican Senate Seats',
+        lede: 'Every Republican U.S. Senator in the 120th Congress (post-November 2026 midterms). Tap any shaded state on the map or below to view Senator details and vote totals.'}),
+      ptChamberToggleInline(),
+      h('div', {class: 'pt-stats'},
+        h('div', {class: 'pt-stat'}, h('b', {text: String(m.senate_gop_seats)}), h('span', {text: 'GOP Senators (of ' + m.senate_total_seats + ')'})),
+        h('div', {class: 'pt-stat'}, h('b', {text: String(m.senate_gop_states)}), h('span', {text: 'States (17 with 2, 10 with 1)'}))),
+      input,
+      h('div', {class: 'section'}, h('h3', {}, 'States with GOP Senators', h('small', {text: String(filtered.length)})), listWrap));
+    return;
+  }
+  const all = Object.values(ptData.house);
+  const q = ptFilterText.trim().toLowerCase();
+  const filtered = q ? all.filter(d => d.id.toLowerCase().includes(q) || d.rep.toLowerCase().includes(q) || d.state_name.toLowerCase().includes(q)) : all;
+  const listWrap = h('div', {id: 'pt-list'}, rowList(filtered.map(d => ({
+    title: d.id + ' · ' + d.rep,
+    num: 'R +' + Number(d.margin_pct).toFixed(1) + '%',
+    cls: 'm-ballot',
+    sub: d.state_name + ' · ' + d.total_votes.toLocaleString('en-US') + ' votes',
+    onclick: () => selectDistrict(d.id)
+  }))));
+  const input = h('input', {class: 'pt-filter', type: 'search', value: ptFilterText, placeholder: 'Filter by district (NC-07), state, or representative…', 'aria-label': 'Filter Republican House districts',
+    oninput: e => { ptFilterText = e.target.value; renderTargetsHome(); const el = document.querySelector('.pt-filter'); if (el) { el.focus(); el.setSelectionRange(ptFilterText.length, ptFilterText.length); } }});
+  setPanel(
+    ...head({eyebrow: 'Primary Targets · 120th Congress', title: 'Republican House Seats',
+      lede: 'Every Republican U.S. House seat won in the November 3, 2026 midterms. Tap any highlighted district on the map or pick one below to see the representative and 2026 vote totals.'}),
+    ptChamberToggleInline(),
+    h('div', {class: 'pt-stats'},
+      h('div', {class: 'pt-stat'}, h('b', {text: String(m.house_gop_seats)}), h('span', {text: 'GOP House seats (of ' + m.house_total_seats + ')'})),
+      h('div', {class: 'pt-stat'}, h('b', {text: String(m.house_gop_states)}), h('span', {text: 'States represented'}))),
+    input,
+    h('div', {class: 'section'}, h('h3', {}, 'Republican Districts', h('small', {text: String(filtered.length)})), listWrap));
+}
+async function setPtChamber(ch) {
+  if (ch !== 'house' && ch !== 'senate') return;
+  state.ptChamber = ch;
+  state.district = null;
+  state.code = null;
+  ptFilterText = '';
+  markState(null);
+  markDistrict(null);
+  map?.fitBounds(US_BOUNDS, {padding: padding(), duration: motion()});
+  await ensurePrimaryTargets().catch(console.warn);
+  paintStates();
+  paintPrimaryTargetLayers();
+  legend();
+  syncUrl();
+  renderTargetsHome();
+}
+
 /* ---------- URL, layers ---------- */
 function syncUrl() {
   const q = new URLSearchParams();
   if (state.layer !== 'rules') q.set('layer', state.layer);
-  if (state.code) q.set('state', state.code);
-  if (state.code && state.county) q.set('county', state.county);
-  if (state.code && state.county && state.precinct) q.set('precinct', state.precinct);
+  if (state.layer === 'targets') {
+    if (state.ptChamber !== 'house') q.set('chamber', state.ptChamber);
+    if (state.district) q.set('district', state.district);
+    else if (state.code) q.set('state', state.code);
+  } else {
+    if (state.code) q.set('state', state.code);
+    if (state.code && state.county) q.set('county', state.county);
+    if (state.code && state.county && state.precinct) q.set('precinct', state.precinct);
+  }
   history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
 }
 function setTabs() { document.querySelectorAll('[data-layer]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layer === state.layer))); }
 function setLayer(l) {
   state.layer = l;
+  if (l === 'targets') {
+    clearDrill();
+    closeGuide();
+    state.county = null; state.precinct = null;
+    if (state.ptChamber === 'house') { state.code = null; markState(null); }
+    setTabs(); paintChapterLayers(); paintPrimaryTargetLayers(); legend(); syncUrl();
+    if (!ptData) {
+      renderTargetsHome();
+      ensurePrimaryTargets().then(() => {
+        if (!onTargets()) return;
+        paintStates(); paintPrimaryTargetLayers(); legend();
+        if (state.district && ptData.house[state.district]) selectDistrict(state.district, {fly: true});
+        else if (state.ptChamber === 'senate' && state.code && ptData.senate[state.code]) selectSenateState(state.code, {fly: false});
+        else renderTargetsHome();
+      }).catch(e => { console.warn(e); setPanel(h('p', {class: 'lede', text: 'Could not load Primary Targets data. Please reload.'})); });
+      return;
+    }
+    paintStates(); paintChapterLayers(); paintPrimaryTargetLayers(); legend();
+    if (state.district && ptData.house[state.district]) renderDistrictPanel(ptData.house[state.district]);
+    else if (state.ptChamber === 'senate' && state.code && ptData.senate[state.code]) renderSenateState(state.code);
+    else renderTargetsHome();
+    return;
+  }
+  state.district = null; markDistrict(null);
   if (l === 'chapters' && state.county) { drill.seq++; state.county = null; clearPrecincts(); paintCountyFocus(); updateDrillCtl(); if (state.code) fitState(state.code); }
-  setTabs(); paintStates(); paintChapterLayers(); legend(); syncUrl();
+  setTabs(); paintStates(); paintChapterLayers(); paintPrimaryTargetLayers(); legend(); syncUrl();
   if (state.code) { renderState(state.code); if ($('guide').open) openGuide(state.code); } else renderHome();
 }
 
@@ -908,6 +1237,8 @@ async function start() {
   for (const f of states) byCode.set(f.properties.code, f);
   const q = new URLSearchParams(location.search);
   if (q.get('layer') === 'chapters') state.layer = 'chapters';
+  else if (q.get('layer') === 'targets') state.layer = 'targets';
+  if (q.get('chamber') === 'senate') state.ptChamber = 'senate';
   map = new maplibregl.Map({container: 'map', style: STYLE, bounds: US_BOUNDS, fitBoundsOptions: {padding: padding()}, attributionControl: false,
     dragRotate: false, pitchWithRotate: false, touchPitch: false});
   map.touchZoomRotate.disableRotation();
@@ -925,14 +1256,20 @@ async function start() {
   map.on('mouseout', () => { setHover(null); hoverOn('precincts', null); hoverOn('counties', null); popup.remove(); });
   map.on('click', onClick);
   document.querySelectorAll('[data-layer]').forEach(b => b.onclick = () => setLayer(b.dataset.layer));
+  document.querySelectorAll('#pt-toggle [data-chamber]').forEach(b => b.onclick = () => setPtChamber(b.dataset.chamber));
   $('guide').addEventListener('click', e => { if (e.target === $('guide')) closeGuide(); });
   $('guide').addEventListener('close', () => { if (!fromSearch) return; fromSearch = false; if (document.activeElement === searchInput) searchInput.blur(); revealMap(); });
   wireSearch();
-  setTabs(); legend();
+  setTabs(); paintPrimaryTargetLayers(); legend();
   const pre = (q.get('state') || '').toUpperCase();
+  const pd = (q.get('district') || '').toUpperCase();
   const pc = /^\d{3}$/.test(q.get('county') || '') ? q.get('county') : null;
   const pp = q.get('precinct');
-  if (byCode.has(pre)) selectState(pre, {county: pc, precinct: pc && pp ? pp : null}); else renderHome();
+  if (state.layer === 'targets') {
+    if (pd) state.district = pd;
+    else if (byCode.has(pre)) state.code = pre;
+    setLayer('targets');
+  } else if (byCode.has(pre)) selectState(pre, {county: pc, precinct: pc && pp ? pp : null}); else renderHome();
 }
 start().catch(e => {
   console.warn(e);

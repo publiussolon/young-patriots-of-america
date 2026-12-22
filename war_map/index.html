@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400..800&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="/war_map/war-map.css?v=20261219-wm20">
+  <link rel="stylesheet" href="/war_map/war-map.css?v=20261221-wm21">
   <script src="/assets/site-config.js"></script>
 </head>
 <body>
@@ -34,7 +34,12 @@
   <nav class="tabs" aria-label="Map layer">
     <button type="button" data-layer="rules" aria-pressed="true">GOP Party</button>
     <button type="button" data-layer="chapters" aria-pressed="false">YP Chapters</button>
+    <button type="button" data-layer="targets" aria-pressed="false">Primary Targets</button>
   </nav>
+  <div id="pt-toggle" class="sub-tabs" role="group" aria-label="Primary Targets chamber" hidden>
+    <button type="button" data-chamber="house" aria-pressed="true">House</button>
+    <button type="button" data-chamber="senate" aria-pressed="false">Senate</button>
+  </div>
   <aside class="panel" aria-label="Map details">
     <form class="search" id="search" role="search" autocomplete="off">
       <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
@@ -50,6 +55,7 @@
       <details>
         <summary>Sources and map coverage</summary>
         <p><b>GOP Party.</b> Each compiled state is built only from that state Republican Party's own rules or plan of organization, or from state election law. Every rule in a state's guide shows its citation, and the guide lists its sources with the date they were read. Dates the party hasn't published show as TBD. States marked "not yet compiled" haven't been checked yet. The data is public at <a href="data/states.json">data/states.json</a>.</p>
+        <p><b>Primary Targets.</b> Every Republican seat in the incoming 120th U.S. Congress (post-November 3, 2026 midterms): 175 U.S. House districts across 41 states with 2026 general election vote totals, and 44 U.S. Senators across 27 states with their most recent election vote totals (2026, 2024, or 2022). Data compiled from official state election results via Wikipedia and AP News (<a href="data/primary-targets.json">data/primary-targets.json</a>). House district outlines use U.S. Census Bureau 2025 cartographic boundaries for the 119th Congress (cb_2025_us_cd119_5m, public domain), as 120th Congress Census files are not yet published; states that redistricted mid-decade for 2026 show 119th Congress outlines.</p>
         <p><b>Chapters.</b> The official Young Patriots chapter directory (<a href="/data/chapters.json">/data/chapters.json</a>), the same list as <a href="/chapters/">Find a Chapter</a>.</p>
         <p><b>Chapter areas.</b> City chapters are outlined with U.S. Census Bureau 2024 cartographic boundary places (cb_2024_&lt;state&gt;_place_500k, public domain) and county chapters with the county outlines below, simplified for display. Details are in <a href="data/CHAPTER-AREAS.md">data/CHAPTER-AREAS.md</a>.</p>
         <p><b>State outlines.</b> U.S. Census Bureau 2024 cartographic boundary file (cb_2024_us_state_20m, public domain), simplified for display.</p>
@@ -63,6 +69,6 @@
 </main>
 <dialog id="guide" class="guide" aria-labelledby="guide-title"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="/war_map/war-map.js?v=20261219-wm20"></script>
+<script src="/war_map/war-map.js?v=20261221-wm21"></script>
 </body>
 </html>
