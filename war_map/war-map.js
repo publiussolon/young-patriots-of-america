@@ -37,7 +37,7 @@ const mailto = (subject, body) => 'mailto:' + EMAIL + '?subject=' + encodeURICom
 let map, popup, marker, hovered = null, selectedId = null;
 let states = [], byCode = new Map(), rules = {}, chapters = [], logos = new Set(), areas = [];
 const state = {layer: 'rules', code: null, county: null, precinct: null, ptChamber: 'house', district: null};
-const PT_V = '20261221-wm21';
+const PT_V = '20261223-wm22';
 const C_PT_HOUSE = '#c6373b', C_PT_SEN2 = '#b83236', C_PT_SEN1 = '#d97836', C_PT_MUTE = '#182334';
 const PARTY_COLOR = {R: '#d94848', D: '#4b83d8', I: '#c7a44a', L: '#d9a826', G: '#4ba36b', C: '#8f72c7', W: '#7d8fa8', O: '#7d8fa8'};
 let ptData = null, ptGeo = null, ptLoadPromise = null, ptHover = null, ptFilterText = '';
@@ -1231,7 +1231,7 @@ function wireSearch() {
 
 /* ---------- start ---------- */
 async function start() {
-  const [geo, st, ch, lg, ar] = await Promise.all([json('data/us-states.geojson'), json('data/states.json'), json('/data/chapters.json'), json('logos/logos.json').catch(() => ({logos: []})), json('data/chapter-areas.geojson?v=wm20').catch(e => { console.warn(e); return {features: []}; })]);
+  const [geo, st, ch, lg, ar] = await Promise.all([json('data/us-states.geojson'), json('data/states.json'), json('/data/chapters.json'), json('logos/logos.json').catch(() => ({logos: []})), json('data/chapter-areas.geojson?v=wm22').catch(e => { console.warn(e); return {features: []}; })]);
   areas = ar.features || [];
   states = geo.features; rules = st.states || {}; chapters = ch.chapters || []; logos = new Set((lg.logos || []).map(c => String(c).toLowerCase()));
   for (const f of states) byCode.set(f.properties.code, f);
