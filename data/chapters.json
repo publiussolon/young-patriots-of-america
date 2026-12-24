@@ -1,6 +1,6 @@
 {
  "_comment": "Single source for the chapter directory, map and counts. Edit this file to add, change or remove a chapter. See README.md.",
- "_verified_through": "2026-12-23",
+ "_verified_through": "2026-12-24",
  "_sources": [
   "https://youngpatriotsofamerica.org/ (data/accounts.json, read 2026-12-13)",
   "https://youngpatriotsnc.com / github.com/publiussolon/nc-civic-atlas data/yp-chapters.json (official chapter sheet pulled 2026-12-05)",
@@ -9,7 +9,8 @@
   "Owner request 2026-12-19: 49-account follower list; added Nebraska, Wichita, Vashon Island and Southern Shenandoah (X profiles checked 2026-12-19)",
   "Owner decisions 2026-12-19: Louisiana handle corrected to YPsLouisiana (x_id 2125448740932657152); Cobb County, GA added; California and the flagged non-chapter accounts left off",
   "Owner request 2026-12-20: Young Patriots of Raleigh (NC, city), @YPsofRaleigh (x_id 2134867042905841664); X profile checked 2026-12-20",
-  "Owner request 2026-12-23: Young Patriots of Youngsville (NC, city), @YPsYoungsville (x_id 2135494466328809472); X profile checked 2026-12-23"
+  "Owner request 2026-12-23: Young Patriots of Youngsville (NC, city), @YPsYoungsville (x_id 2135494466328809472); X profile checked 2026-12-23",
+  "Owner request 2026-12-24: Young Patriots of Franklin County NC (NC, county), @YPsofFranklinCo (x_id 2135773045029482497); X profile checked 2026-12-24"
  ],
  "national": {
   "id": "national",
@@ -412,6 +413,16 @@
    "x": "YPsYoungsville",
    "x_id": "2135494466328809472",
    "source": "Owner request 2026-12-23: add Young Patriots of Youngsville (https://x.com/ypsyoungsville); X profile checked 2026-12-23; display name 'Young Patriots of Youngsville'; location on X: Youngsville, NC; bio: America First patriot raising a family in Youngsville, NC. Building a coalition to take back our country and secure a better future for every generation."
+  },
+  {
+   "id": "franklin-county",
+   "name": "Young Patriots of Franklin County NC",
+   "level": "county",
+   "state": "NC",
+   "area": "Franklin County",
+   "x": "YPsofFranklinCo",
+   "x_id": "2135773045029482497",
+   "source": "Owner request 2026-12-24: add Young Patriots of Franklin County NC (https://x.com/ypsoffranklinco); X profile checked 2026-12-24; display name 'Young Patriots of Franklin County NC'; location on X: Franklin County, NC; bio: A new generation of America First NC citizens in Franklin County. DM if you'd like to get involved. Not affiliated w/ NCFYR or YRNF."
   },
   {
    "id": "cincinnati-city",
