@@ -11,7 +11,8 @@
   "Owner request 2026-12-20: Young Patriots of Raleigh (NC, city), @YPsofRaleigh (x_id 2134867042905841664); X profile checked 2026-12-20",
   "Owner request 2026-12-23: Young Patriots of Youngsville (NC, city), @YPsYoungsville (x_id 2135494466328809472); X profile checked 2026-12-23",
   "Owner request 2026-12-24: Young Patriots of Franklin County NC (NC, county), @YPsofFranklinCo (x_id 2135773045029482497); X profile checked 2026-12-24",
-  "Owner request 2026-12-30: Young Patriots of Wake County (NC, county), @YPsofWakeCounty (x_id 2138005706175332352); X profile checked 2026-12-30"
+  "Owner request 2026-12-30: Young Patriots of Wake County (NC, county), @YPsofWakeCounty (x_id 2138005706175332352); X profile checked 2026-12-30",
+  "Owner request 2026-12-30: Young Patriots of Harvey County (KS, county), @YPsHarveyCounty (x_id 2138367572554788864); X profile checked 2026-12-30"
  ],
  "national": {
   "id": "national",
@@ -364,6 +365,16 @@
    "x": "YPsofLewiston",
    "x_id": "2128299214979694592",
    "source": "national-site"
+  },
+  {
+   "id": "harvey-county",
+   "name": "Young Patriots of Harvey County",
+   "level": "county",
+   "state": "KS",
+   "area": "Harvey County",
+   "x": "YPsHarveyCounty",
+   "x_id": "2138367572554788864",
+   "source": "Owner request 2026-12-30: add Young Patriots of Harvey County (https://x.com/ypsharveycounty); X profile checked 2026-12-30; display name 'Young Patriots of Harvey County'; location on X: none listed; bio: none listed; Harvey County, Kansas as given by the project owner"
   },
   {
    "id": "kansas-city-city",
