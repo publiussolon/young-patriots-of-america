@@ -10,6 +10,7 @@ Properties: `id`, `state`, `kind` (`city`, `county`, `area`, `cdp` or `point`), 
 | Polk County FL | The county outline from `war_map/geo/counties/fl.json` (Census `cb_2024_us_county_500k`) | Census 2024 Gazetteer county internal point |
 | Cobb County GA | The county outline from `war_map/geo/counties/ga.json` (Census `cb_2024_us_county_500k`) | Census 2024 Gazetteer county internal point |
 | Franklin County NC | The county outline from `war_map/geo/counties/nc.json` (Census `cb_2024_us_county_500k`) | Census 2024 Gazetteer county internal point |
+| Wake County NC | The county outline from `war_map/geo/counties/nc.json` (Census `cb_2024_us_county_500k`) | Census 2024 Gazetteer county internal point |
 | Hampton Roads VA | The seven cities of Hampton Roads (Chesapeake, Hampton, Newport News, Norfolk, Portsmouth, Suffolk, Virginia Beach), dissolved from `war_map/geo/counties/va.json` | Norfolk's Census 2024 Gazetteer internal point |
 | Vashon Island WA | Vashon CDP: U.S. Census Bureau 2024 cartographic boundary file, places, 1:500,000 (`cb_2024_53_place_500k`), simplified with mapshaper (interval 80 m) | Census 2024 Gazetteer internal point |
 | Southern Shenandoah VA (Area chapter) | None: the chapter's X account names Lynchburg and "the surrounding counties" but gives no county list | Lynchburg city's Census 2024 Gazetteer internal point |
@@ -17,4 +18,4 @@ Properties: `id`, `state`, `kind` (`city`, `county`, `area`, `cdp` or `point`), 
 
 Kansas City is Kansas City, Kansas (place GEOID 2036000), confirmed by the project owner on 2026-12-16.
 
-Retrieved 2026-12-16; Wichita, Vashon Island and Southern Shenandoah added 2026-12-19; Cobb County added 2026-12-19; Raleigh NC added 2026-12-20; Youngsville NC added 2026-12-23; Franklin County NC added 2026-12-24. Rebuild with `/workspace/ypa-geo-work/build_chapter_areas.py` (mapshaper). To add a city chapter, add its place GEOID to `PLACES` in that script and rerun it.
+Retrieved 2026-12-16; Wichita, Vashon Island and Southern Shenandoah added 2026-12-19; Cobb County added 2026-12-19; Raleigh NC added 2026-12-20; Youngsville NC added 2026-12-23; Franklin County NC added 2026-12-24; Wake County NC added 2026-12-30. Rebuild with `/workspace/ypa-geo-work/build_chapter_areas.py` (mapshaper). To add a city chapter, add its place GEOID to `PLACES` in that script and rerun it.

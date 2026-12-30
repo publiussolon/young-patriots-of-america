@@ -37,7 +37,7 @@ const mailto = (subject, body) => 'mailto:' + EMAIL + '?subject=' + encodeURICom
 let map, popup, marker, hovered = null, selectedId = null;
 let states = [], byCode = new Map(), rules = {}, chapters = [], logos = new Set(), areas = [];
 const state = {layer: 'rules', code: null, county: null, precinct: null, ptChamber: 'house', district: null};
-const PT_V = '20261223-wm22';
+const PT_V = '20261230-wm23';
 const C_PT_HOUSE = '#c6373b', C_PT_SEN2 = '#b83236', C_PT_SEN1 = '#d97836', C_PT_MUTE = '#182334';
 const PARTY_COLOR = {R: '#d94848', D: '#4b83d8', I: '#c7a44a', L: '#d9a826', G: '#4ba36b', C: '#8f72c7', W: '#7d8fa8', O: '#7d8fa8'};
 let ptData = null, ptGeo = null, ptLoadPromise = null, ptHover = null, ptFilterText = '';
@@ -581,7 +581,9 @@ function chapterGeo() {
     dots.push({type: 'Feature', properties: props, geometry: {type: 'Point', coordinates: a.properties.pt}});
     if (a.geometry) shapes.push({type: 'Feature', properties: props, geometry: a.geometry});
   }
-  return {dots: {type: 'FeatureCollection', features: dots}, shapes: {type: 'FeatureCollection', features: shapes}};
+  /* Draw counties first so cities inside them (such as Raleigh in Wake County) stay on top. */
+  const countyFirst = list => [...list.filter(f => chapterById(f.properties.id)?.level === 'county'), ...list.filter(f => chapterById(f.properties.id)?.level !== 'county')];
+  return {dots: {type: 'FeatureCollection', features: countyFirst(dots)}, shapes: {type: 'FeatureCollection', features: countyFirst(shapes)}};
 }
 function addChapterLayers() {
   const g = chapterGeo();
@@ -612,7 +614,16 @@ function paintChapterLayers() {
 function pickChapter(point) {
   if (!map.getLayer('chap-dots')) return null;
   const r = 9, box = [[point.x - r, point.y - r], [point.x + r, point.y + r]];
-  return map.queryRenderedFeatures(box, {layers: ['chap-dots']})[0] || map.queryRenderedFeatures(point, {layers: ['chap-area-fill']})[0] || null;
+  const nearby = map.queryRenderedFeatures(box, {layers: ['chap-dots']});
+  if (nearby.length > 1) {
+    /* When nearby dots share a hit area, the closest one wins; a city wins an exact tie with a county. */
+    const distance = f => { const p = map.project(f.geometry.coordinates); return Math.hypot(p.x - point.x, p.y - point.y); };
+    const isCounty = f => chapterById(f.properties.id)?.level === 'county' ? 1 : 0;
+    nearby.sort((a, b) => distance(a) - distance(b) || isCounty(a) - isCounty(b));
+  }
+  if (nearby.length) return nearby[0];
+  const hits = map.queryRenderedFeatures(point, {layers: ['chap-area-fill']});
+  return hits.find(f => chapterById(f.properties.id)?.level !== 'county') || hits[0] || null;
 }
 function localBlock(code) {
   const list = localChapters(code);
@@ -1231,7 +1242,7 @@ function wireSearch() {
 
 /* ---------- start ---------- */
 async function start() {
-  const [geo, st, ch, lg, ar] = await Promise.all([json('data/us-states.geojson'), json('data/states.json'), json('/data/chapters.json'), json('logos/logos.json').catch(() => ({logos: []})), json('data/chapter-areas.geojson?v=wm22').catch(e => { console.warn(e); return {features: []}; })]);
+  const [geo, st, ch, lg, ar] = await Promise.all([json('data/us-states.geojson'), json('data/states.json'), json('/data/chapters.json'), json('logos/logos.json').catch(() => ({logos: []})), json('data/chapter-areas.geojson?v=wm23').catch(e => { console.warn(e); return {features: []}; })]);
   areas = ar.features || [];
   states = geo.features; rules = st.states || {}; chapters = ch.chapters || []; logos = new Set((lg.logos || []).map(c => String(c).toLowerCase()));
   for (const f of states) byCode.set(f.properties.code, f);
